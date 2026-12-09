@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="application-name" content="WaveLab">
+<meta name="description" content="WaveLab: wavefront analysis and Zernike fitting tool.">
+<title>WaveLab — Wavefront Analysis &amp; Zernike Fitting</title>
+<style>
+:root{--bg:#F5F4F0;--ink:#1C1C1A;--line:#c9ccd1;--navy:#172b52;--green:#1d9b6c;--blue:#2872c8}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 Arial,"Segoe UI",sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.spectrum{height:5px;position:fixed;top:0;left:0;right:0;z-index:100;background:linear-gradient(90deg,#7B4BA8 0%,#4169B8 18%,#2E9ECC 34%,#3BAF72 50%,#C8C030 66%,#E08030 82%,#C04040 100%)}
+nav{position:fixed;top:5px;left:0;right:0;z-index:99;background:var(--bg);border-bottom:1px solid var(--ink);padding:0 24px;height:52px;display:flex;align-items:center;justify-content:space-between;font-family:Georgia,serif}
+nav a{color:var(--ink);text-decoration:none;font-size:14px}nav ul{display:flex;gap:28px;list-style:none}nav a.active{border-bottom:1px solid var(--ink)}
+.app{display:grid;grid-template-columns:400px 1fr;gap:12px;padding:70px 12px 20px;align-items:start}
+.panel{background:#fff;border:1px solid var(--line);padding:10px}
+.panel>h2{font-size:15px;margin:-10px -10px 8px;padding:6px 10px;border-bottom:1px solid var(--line)}
+.tabs{display:flex;border-bottom:1px solid var(--line);margin-bottom:8px}
+.tabs button{border:1px solid var(--line);border-bottom:0;background:#e8e9eb;color:#52627a;padding:5px 14px;cursor:pointer;font:inherit;transition:background .15s,color .15s}
+.tabs button:hover{background:#e2eaf7;color:#1d4f9d}
+.tabs button.on{background:#fff;color:#174d9e;font-weight:bold}
+.pane{display:none}.pane.on{display:block}
+button,select,input{font:inherit}
+.btn{border:1px solid var(--line);background:#f4f4f4;padding:6px 10px;cursor:pointer}
+.big{width:100%;color:#fff;border:0;padding:11px;font-weight:bold;font-size:15px;cursor:pointer;margin:4px 0}
+.big:disabled{opacity:.5;cursor:default}
+.blue{background:var(--blue)}.grn{background:var(--green)}
+.hint{color:#666;font-size:12px;margin:8px 0}
+.frow{display:flex;align-items:center;justify-content:space-between;margin:6px 0;gap:6px}
+.frow select,.frow input[type=text]{width:220px;padding:5px}
+#status{white-space:pre-line;background:#eee;text-align:center;padding:16px 8px;margin:8px 0;font-size:13px;min-height:56px}
+#status.ok{background:#dcefe3;color:#17653f}#status.err{background:#f8dcdc;color:#9a2c2c}
+.zt{max-height:300px;overflow:auto;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border:1px solid var(--line);padding:3px 7px;text-align:left}th{background:#fff;position:sticky;top:0}
+td.r,th.r{text-align:right}.zt input[type=number]{width:70px;border:0;text-align:right;background:transparent}
+tr.sel{background:#dfe9f7}tr.dim{opacity:.4}tr.hl td{font-weight:bold}
+.maps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:start}.maps canvas{display:block;width:100%;height:auto;touch-action:none;cursor:grab;border:1px solid var(--line)}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.card{border:1px solid var(--line);text-align:center;padding:10px 4px}.card small{display:block;color:#666;font-size:11px}.card b{font-size:20px}
+.lower{display:grid;grid-template-columns:1fr 1fr;gap:10px}.lower canvas{width:100%;height:auto;border:1px solid var(--line)}
+.tbl{border:1px solid var(--line);overflow-x:auto}
+#report{display:none;zoom:.72}
+.app.rep #outp{display:none}.app.rep #report{display:block}
+.page{width:1056px;height:816px;background:#fff;margin:0 auto 14px;position:relative;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+.ph{background:var(--navy);color:#fff;font-size:28px;font-weight:bold;padding:20px 42px;border-bottom:7px solid var(--green)}
+.pf{position:absolute;left:42px;right:42px;bottom:14px;border-top:1px solid #ddd;padding-top:6px;display:flex;justify-content:space-between;color:#777;font-size:12px}
+.pb{padding:10px 42px}.pb table td,.pb table th{padding:1px 7px;line-height:1.3}.pb h3{color:var(--navy);font-size:21px;border-bottom:1px solid #ddd;margin:16px 0 10px;padding-bottom:4px}
+.kv{display:grid;grid-template-columns:240px 1fr;font-size:16px;line-height:1.6}.kv span{color:#666;padding-left:8px}.kv b{color:#000}
+.rc{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.rc div{background:#f2f4f8;padding:8px 14px;border-left:6px solid var(--blue);color:#666}.rc b{display:block;font-size:24px}
+pre{font:13px "Courier New",monospace;margin-top:6px}
+.mg{display:grid;grid-template-columns:1fr 1fr;text-align:center;gap:4px 12px}.mg canvas{width:100%;height:auto}.mg h4{color:var(--navy);margin:4px 0 0}
+.lg{display:grid;grid-template-columns:150px 1fr;gap:5px 8px;align-items:center;margin:10px 0;font-size:13px}.lg input[type=number]{width:100%;padding:4px;text-align:right}.lg input:disabled{background:#eee}#radc{width:100%;border:1px solid var(--line)}
+@media(max-width:900px){.app{grid-template-columns:1fr}.lower{grid-template-columns:1fr}.cards{grid-template-columns:repeat(2,1fr)}.maps{grid-template-columns:1fr}}
+@media print{@page{size:letter landscape;margin:0}body{background:#fff}.app>aside,#outp,nav,.spectrum{display:none}.app{display:block;padding:0}#report{display:block!important;zoom:1}.page{margin:0;box-shadow:none;page-break-after:always;break-after:page}}
+
+/* WaveLab readability and contrast fixes */
+:root{color-scheme:light;--ink:#17191d;--line:#b8c0ca;--blue:#1769c2}
+body,.app,.panel,.pane{color:#17191d}
+.panel{background:#fff}
+.panel h2,.panel label,.panel span,.panel b,.panel p,.panel td,.panel th{color:#17191d}
+.hint{color:#454b54!important}
+.frow{color:#17191d}
+.frow input,.frow select,.lg input,.lg select,#rTitle,#rMem{color:#17191d!important;background:#fff;border:1px solid #8994a3;border-radius:3px}
+input,select,textarea,button{color:#17191d}
+input::placeholder{color:#606975;opacity:1}
+.tabs button{background:#e5eaf1;color:#173b68;border-color:#aab5c3;font-weight:600}
+.tabs button:hover{background:#d5e5f8;color:#123f79}
+.tabs button.on{background:#1769c2;color:#fff;border-color:#1769c2;font-weight:700}
+.tabs button:focus-visible,.btn:focus-visible,.big:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f0b429;outline-offset:2px}
+.big{color:#fff!important}
+.big.blue{background:#1769c2;color:#fff!important}
+.big.grn{background:#147a54;color:#fff!important}
+.btn{color:#172b52;background:#f1f3f6;border-color:#aab5c3}
+#status{color:#20252b;background:#eef1f5;border:1px solid #c2cad4}
+#status.ok{color:#145b38;background:#e1f2e8}#status.err{color:#8c2020;background:#fbe5e5}
+table{color:#17191d;background:#fff}
+th{color:#172b52;background:#e9eef5}
+td{color:#17191d;background:transparent}
+tr.dim{opacity:.72}
+.zt input[type=number]{color:#17191d;background:#fff}
+.card,.card small{color:#303741}
+.ph,.ph *{color:#fff}
+.pf{color:#505761}
+.pb,.pb *{color:#17191d}
+.kv span{color:#454b54}
+.rc div{color:#454b54}
+@media(max-width:600px){nav{padding:0 10px}nav ul{gap:10px}nav a{font-size:12px}.tabs button{padding:8px 7px;font-size:12px}.frow select,.frow input[type=text]{max-width:60%;}}
+
+</style>
+</head>
+<body>
+<div class="spectrum"></div>
+<nav><a href="../index.html" aria-label="WaveLab home">WaveLab</a><ul><li><a href="../index.html">About</a></li><li><a href="../projects.html">Projects</a></li><li><a href="../tools.html" class="active">Tools</a></li><li><a href="../contact.html">Contact</a></li></ul></nav>
+
+<div class="app" id="app">
+<aside class="panel"><h2>Input</h2>
+  <div class="tabs"><button class="on" data-t="up" aria-selected="true">Upload File (.csv .txt .opm)</button><button data-t="sim" aria-selected="false">Simulator</button><button data-t="rep" aria-selected="false">Report</button></div>
+  <div class="pane on" id="p-up">
+    <label class="big blue" style="display:block;text-align:center">Load WaveLab File...<input type="file" id="file" accept=".csv,.txt,.opm" hidden></label>
+    <p class="hint">.csv / .txt: columns X, Y, W (W in waves).<br>Pupil center and radius are found automatically from the X, Y extent.<br>.opm: lab point cloud (mm), analyzed in microns or waves.<br>At least as many points as the chosen fit-term count.</p>
+    <p class="hint" id="fileInfo"></p>
+    <div id="labBox" hidden><div class="lg">
+      <b style="grid-column:1/3">Nominal asphere and mask</b>
+      <span>Radius R (mm)</span><input type="number" id="lR" value="-45" step="any">
+      <span>Conic constant K</span><input type="number" id="lK" value="-1" step="any">
+      <span>Asphere term A8 (mm^-7)</span><input type="number" id="lA8" value="2.8e-12" step="any">
+      <span>Auto-detect roll-off</span><label><input type="checkbox" id="lAuto"> On</label>
+      <span>Part radius (mm)</span><input type="number" id="lPart" value="24.765" step="any">
+      <span>Bevel width (mm)</span><input type="number" id="lBev" value="0.5" step="any">
+      <span>Mask radius (mm)</span><input type="number" id="lMask" value="24" step="any">
+      <span>Remove piston/tip/tilt</span><label><input type="checkbox" id="lPtt" checked> On</label>
+      <span>Wavelength (nm)</span><input type="number" id="lWl" value="632.8" step="any">
+      <span>Report in</span><select id="lUnit"><option>microns</option><option>waves</option></select>
+    </div><canvas id="radc" width="380" height="210"></canvas></div>
+  </div>
+  <div class="pane" id="p-sim">
+    <div class="frow"><button class="btn" id="pMixed">Mixed</button><button class="btn" id="pHigh">Mixed + higher order</button><button class="btn" id="pClear">Clear All</button></div>
+    <div class="zt"><table id="zt"></table></div>
+    <p class="hint" id="slLab" style="font-weight:bold;color:#000"></p>
+    <input type="range" id="slider" min="-1" max="1" step="0.01" value="0" style="width:100%">
+    <label class="hint" style="display:block"><input type="checkbox" id="noise"> Add noise (0.01 waves RMS)</label>
+  </div>
+  <div class="pane" id="p-rep">
+    <div class="frow">Report title<input type="text" id="rTitle" value="WaveLab — Zernike Fit Report"></div>
+    <div class="frow">Group members<input type="text" id="rMem" placeholder="Name, Name"></div>
+    <button class="big grn" id="pdf" disabled>Save PDF report</button>
+    <button class="big" style="background:#555" id="csv" disabled>Download CSV</button>
+    <p class="hint">Fit first, then Save PDF report. In the print dialog choose "Save as PDF", paper size Letter, and turn on background graphics if your browser offers the option.</p>
+  </div>
+  <div class="frow"><span>Fit terms</span><select id="nterms"><option>9</option><option>16</option><option selected>36</option></select></div>
+  <div class="frow"><span>Map view</span><select id="view"><option value="3" selected>3D</option><option value="2">2D</option></select></div>
+  <button class="big grn" id="run">Fit Zernikes</button>
+  <div id="status">No wavefront fitted yet.</div>
+</aside>
+
+<section id="outp" class="panel"><h2>Output</h2>
+  <div class="maps"><canvas id="m0" width="420" height="340"></canvas><canvas id="m1" width="420" height="340"></canvas><canvas id="m2" width="420" height="340"></canvas></div>
+  <p class="hint" id="rotHint" hidden style="margin:2px 0 0">Drag any 3D map horizontally or vertically to reorient all three models. Double-click any map to reset the view.</p>
+  <div class="tbl" style="margin-top:12px"><table id="tbl"></table></div>
+  <div class="cards" id="cards"></div>
+  <canvas id="bars" width="1100" height="400" style="width:100%;height:auto;border:1px solid var(--line)"></canvas>
+</section>
+
+<section id="report"></section>
+</div>
+
+<script>
+"use strict";
+const NAMES=['Piston','Tilt, X','Tilt, Y','Defocus','Astig., 0 deg','Astig., 45 deg','Coma, X','Coma, Y','Spherical','Trefoil, X','Trefoil, Y','2nd Astig., 0 deg','2nd Astig., 45 deg','2nd Coma, X','2nd Coma, Y','2nd Spherical','Tetrafoil, X','Tetrafoil, Y','2nd Trefoil, X','2nd Trefoil, Y','3rd Astig., 0 deg','3rd Astig., 45 deg','3rd Coma, X','3rd Coma, Y','3rd Spherical','Pentafoil, X','Pentafoil, Y','2nd Tetrafoil, X','2nd Tetrafoil, Y','3rd Trefoil, X','3rd Trefoil, Y','4th Astig., 0 deg','4th Astig., 45 deg','4th Coma, X','4th Coma, Y','4th Spherical'];
+const $=id=>document.getElementById(id), FA=[1,1];for(let i=2;i<40;i++)FA[i]=FA[i-1]*i;
+const mean=a=>a.reduce((s,v)=>s+v,0)/a.length, rms=a=>{const m=mean(a);return Math.sqrt(mean(a.map(v=>(v-m)**2)));}, mx=a=>a.reduce((m,v)=>v>m?v:m,-Infinity), mn=a=>a.reduce((m,v)=>v<m?v:m,Infinity), pv=a=>mx(a)-mn(a);
+
+// ---- Wyant basis and least-squares fit (same ordering as the MATLAB script) ----
+function radial(n,m,r){let R=0;for(let s=0;s<=(n-m)/2;s++)R+=(s%2?-1:1)*FA[n-s]/(FA[s]*FA[(n+m)/2-s]*FA[(n-m)/2-s])*Math.pow(r,n-2*s);return R;}
+function row(x,y,N){const r=Math.hypot(x,y),t=Math.atan2(y,x),K=Math.round(Math.sqrt(N))-1,a=[];
+  for(let k=0;k<=K;k++)for(let m=k;m>=0;m--){const R=radial(2*k-m,m,r);if(m>0)a.push(R*Math.cos(m*t),R*Math.sin(m*t));else a.push(R);}return a;}
+function evalZ(c,x,y){const a=row(x,y,c.length);return a.reduce((s,v,i)=>s+v*c[i],0);}
+function fitZ(A,w,N){
+  if(w.length<N)throw new Error(`Need at least ${N} points inside the pupil (found ${w.length}).`);
+  const M=Array.from({length:N},()=>new Float64Array(N+1));
+  A.forEach((a,i)=>{for(let p=0;p<N;p++){const ap=a[p];for(let q=0;q<N;q++)M[p][q]+=ap*a[q];M[p][N]+=ap*w[i];}});
+  for(let c=0;c<N;c++){let pi=c;for(let r=c+1;r<N;r++)if(Math.abs(M[r][c])>Math.abs(M[pi][c]))pi=r;
+    if(Math.abs(M[pi][c])<1e-9)throw new Error(`The points do not cover the pupil well enough to separate all ${N} terms.`);
+    [M[c],M[pi]]=[M[pi],M[c]];
+    for(let r=0;r<N;r++){if(r===c)continue;const f=M[r][c]/M[c][c];if(f)for(let q=c;q<=N;q++)M[r][q]-=f*M[c][q];}}
+  return M.map((r,i)=>r[N]/r[i]);
+}
+
+// ---- Simulator table ----
+const zv=new Array(36).fill(0), zu=new Array(36).fill(false);let sel=3,mode='sim';
+const slText=()=>{$('slLab').textContent=`Slider: Z${sel} ${NAMES[sel]} = ${zv[sel].toFixed(3)} waves`;};
+function buildZT(){
+  $('zt').innerHTML='<tr><th>Use</th><th>Term</th><th>Name</th><th class="r">Waves</th></tr>'+NAMES.map((n,i)=>`<tr data-i="${i}"><td><input type="checkbox" ${zu[i]?'checked':''}></td><td>Z${i}</td><td>${n}</td><td class="r"><input type="number" step="0.01" value="${zv[i].toFixed(4)}"></td></tr>`).join('');
+  $('zt').querySelectorAll('tr[data-i]').forEach(tr=>{const i=+tr.dataset.i,ck=tr.querySelector('[type=checkbox]'),nm=tr.querySelector('[type=number]');
+    tr.onclick=()=>{sel=i;mark();};ck.onchange=()=>{zu[i]=ck.checked;};
+    nm.oninput=()=>{zv[i]=parseFloat(nm.value)||0;zu[i]=true;ck.checked=true;if(i===sel){$('slider').value=zv[i];slText();}};});
+  mark();
+}
+function mark(){$('zt').querySelectorAll('tr[data-i]').forEach(tr=>{const i=+tr.dataset.i;tr.classList.toggle('sel',i===sel);tr.classList.toggle('dim',i>=+$('nterms').value);});$('slider').value=zv[sel];slText();}
+$('slider').oninput=e=>{zv[sel]=+e.target.value;zu[sel]=true;const tr=$('zt').querySelector(`tr[data-i="${sel}"]`);tr.querySelector('[type=number]').value=zv[sel].toFixed(4);tr.querySelector('[type=checkbox]').checked=true;slText();};
+function preset(v){zv.fill(0);zu.fill(false);v.forEach((x,i)=>{zv[i]=x;zu[i]=x!==0;});buildZT();}
+const MIX=[0.05,0.02,-0.03,0.30,0.15,-0.10,0.20,0.05,0.12,0.08,0,0,0,0,0,0.04];
+$('pMixed').onclick=()=>preset(MIX);$('pHigh').onclick=()=>{const v=MIX.slice();v[16]=.05;v[24]=.06;v[27]=.3;preset(v);};$('pClear').onclick=()=>preset([]);
+$('nterms').onchange=mark;
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+b.dataset.t));
+  $('app').classList.toggle('rep',b.dataset.t==='rep');if(b.dataset.t!=='rep')mode=b.dataset.t;});
+
+// ---- File loading ----
+let fileData=null,fileName='',lab=null;
+const setStatus=(m,k)=>{$('status').textContent=m;$('status').className=k||'';};
+function parseOPM(txt){
+  if(txt.includes('<Units>')&&!txt.includes('<Units>Millimeters<'))throw new Error('The .opm file must be in millimeters.');
+  const m=/X0\s*,\s*Y0[^\n]*\n/.exec(txt);if(!m)throw new Error('Could not find the X0,Y0,... column line.');
+  const o={x:[],y:[],z:[],er:[],nz:[],r:[]};
+  for(const l of txt.slice(m.index+m[0].length).split(/\r?\n/)){const p=l.split(',');if(p.length<7)continue;const v=p.slice(0,7).map(Number);if(!v.every(isFinite))continue;
+    o.x.push(v[0]);o.y.push(v[1]);o.z.push(v[2]);o.er.push(v[3]);o.nz.push(v[6]);o.r.push(Math.hypot(v[0],v[1]));}
+  if(o.x.length<9)throw new Error('Fewer than 9 valid data rows (the minimum fit-term count).');
+  return o;}
+function labForm(){const R=+$('lR').value,K=+$('lK').value,A8=+$('lA8').value;if(!R)throw new Error('Radius R cannot be zero.');
+  const c=1/R,err=[];let ss=0;
+  for(let i=0;i<lab.x.length;i++){const r2=lab.r[i]**2,root=1-(1+K)*c*c*r2;if(root<0)throw new Error('These R and K values do not reach the edge of the data.');
+    const e=1000*(lab.z[i]-(c*r2/(1+Math.sqrt(root))+A8*r2**4)),d=e-1000*lab.er[i]/lab.nz[i];err.push(e);ss+=d*d;}
+  return{err,check:Math.sqrt(ss/err.length)};}
+function detectRolloff(err,cap){
+  const r=lab.r,rmax=mx(r);if(!(rmax>0))return 1;
+  const nb=Math.max(20,Math.round(rmax/.25)),bins=Array.from({length:nb},()=>[]);
+  r.forEach((v,i)=>bins[Math.min(nb-1,Math.floor(v/rmax*nb))].push(err[i]));
+  const ctr=bins.map((_,b)=>(b+.5)*rmax/nb),sd=bins.map(a=>{if(a.length<3)return NaN;const m=mean(a);return Math.sqrt(a.reduce((q,v)=>q+(v-m)**2,0)/(a.length-1));});
+  const med=a=>{a=a.slice().sort((x,y)=>x-y);const n=a.length;return n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2;};
+  let Rd;
+  if(sd.filter(v=>v===v).length<5)Rd=rmax;
+  else{let base=med(sd.filter((v,b)=>v===v&&ctr[b]<.7*rmax));if(!isFinite(base)||base<=0)base=med(sd.filter(v=>v===v));
+    const fb=sd.findIndex(v=>v===v&&v>5*base);Rd=fb<0?rmax:ctr[fb];}
+  return cap>0?Math.min(Rd,cap):Rd;}
+function plotRad(cv,r,e,mask){
+  const g=cv.getContext('2d'),W=cv.width,H=cv.height,L=46,B=30,T=22,Rr=10,rx=mx(r),lo=mn(e),hi=mx(e),sp=(hi-lo)||1,X=v=>L+v/rx*(W-L-Rr),Y=v=>T+(hi-v)/sp*(H-T-B);
+  g.fillStyle='#fff';g.fillRect(0,0,W,H);g.strokeStyle='#e3e3e3';g.fillStyle='#000';g.font='10px Arial';g.textAlign='center';
+  for(let k=0;k<=5;k++){const v=rx*k/5;g.beginPath();g.moveTo(X(v),T);g.lineTo(X(v),H-B);g.stroke();g.fillText(v.toFixed(0),X(v),H-B+12);}
+  g.textAlign='right';for(let k=0;k<=4;k++){const v=lo+sp*k/4;g.beginPath();g.moveTo(L,Y(v));g.lineTo(W-Rr,Y(v));g.stroke();g.fillText(v.toFixed(2),L-4,Y(v)+3);}
+  g.fillStyle='#2872c8';const st=Math.ceil(r.length/6000);for(let i=0;i<r.length;i+=st)g.fillRect(X(r[i]),Y(e[i]),2,2);
+  g.strokeStyle='#d02626';g.setLineDash([5,4]);g.lineWidth=1.5;g.beginPath();g.moveTo(X(mask),T);g.lineTo(X(mask),H-B);g.stroke();g.setLineDash([]);g.lineWidth=1;
+  g.fillStyle='#000';g.textAlign='center';g.font='11px Arial';g.fillText(`Mask radius ${(+mask).toFixed(2)} mm (red line)`,W/2,13);g.fillText('Radius (mm) / form error (µm)',(L+W)/2,H-4);}
+function scat(cv,x,y,z){
+  const g=cv.getContext('2d'),W=cv.width,H=cv.height,rx=Math.max(mx(x.map(Math.abs)),mx(y.map(Math.abs))),s=Math.min(W*.7,H-30)/2,cx=W*.4,cy=H/2,lo=mn(z),hi=mx(z);
+  g.fillStyle='#fff';g.fillRect(0,0,W,H);const st=Math.ceil(x.length/20000);
+  for(let i=0;i<x.length;i+=st){g.fillStyle=turbo((z[i]-lo)/((hi-lo)||1));g.fillRect(cx+x[i]/rx*s-1.5,cy-y[i]/rx*s-1.5,3,3);}
+  cbar(g,W*.82,20,H-40,lo,hi);}
+function labUpdate(){
+  if(!lab)return;
+  try{
+    const auto=$('lAuto').checked;
+    if(auto){const p=+$('lPart').value,cap=p<=0?0:p-(+$('lBev').value);$('lMask').value=Math.round(detectRolloff(labForm().err,cap)*1000)/1000;}
+    $('lMask').disabled=auto;
+    const f=labForm();lab.err_um=f.err;lab.check=f.check;plotRad($('radc'),lab.r,f.err,+$('lMask').value);
+    setStatus(f.check>.1?`Form error differs from the instrument by ${f.check.toFixed(2)} µm RMS. Check R, K and A8.`:"Lab file loaded. Matches the instrument's Error column.\nPress Fit Zernikes.",f.check>.1?'err':'ok');
+  }catch(e){lab.err_um=null;setStatus(e.message,'err');}
+}
+document.querySelectorAll('#labBox input,#labBox select').forEach(el=>{el.oninput=el.onchange=labUpdate;});
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;fileName=f.name;const txt=await f.text();
+  if(/\.opm$/i.test(f.name)){
+    try{lab=parseOPM(txt);fileData=null;$('labBox').hidden=false;$('fileInfo').textContent=`Loaded ${lab.x.length} points from ${f.name}.`;labUpdate();}
+    catch(err){lab=null;$('labBox').hidden=true;setStatus(`Could not read "${f.name}". ${err.message}`,'err');}
+    return;}
+  lab=null;$('labBox').hidden=true;
+  fileData=txt.split(/\r?\n/).map(l=>l.trim().split(/[\s,;]+/).map(Number)).filter(r=>r.length>=3&&r.slice(0,3).every(isFinite)).map(r=>r.slice(0,3));
+  $('fileInfo').textContent=fileData.length?`Loaded ${fileData.length} points from ${f.name}.`:'No numeric X, Y, W rows found.';};
+function autoPupil(d){const xs=d.map(r=>r[0]),ys=d.map(r=>r[1]),cx=(mn(xs)+mx(xs))/2,cy=(mn(ys)+mx(ys))/2,
+  half=Math.min(mx(xs)-mn(xs),mx(ys)-mn(ys))/2,rm=mx(d.map(r=>Math.hypot(r[0]-cx,r[1]-cy)));
+  return{cx,cy,R:(rm>1.2*half?half:rm)||1};}
+
+// ---- Drawing ----
+function turbo(t){t=Math.min(1,Math.max(0,t));const s=[[48,18,59],[70,107,227],[40,187,236],[49,241,150],[163,253,60],[251,185,56],[239,88,24],[122,4,3]],f=t*7,i=Math.min(6,Math.floor(f)),u=f-i;return`rgb(${s[i].map((v,k)=>Math.round(v+(s[i+1][k]-v)*u)).join(',')})`;}
+const GN=81;
+function gridify(P,v){
+  // Bucket the points by grid cell, then fill every cell of the unit disk from nearby points (inverse-distance weighting),
+  // so spiral and ring-shaped lab scans do not leave empty stripes between the scan lines.
+  const bk=new Map(),cs=2/(GN-1),G=new Array(GN*GN).fill(NaN);
+  P.forEach((p,k)=>{const i=Math.round((p[0]+1)/cs),j=Math.round((p[1]+1)/cs),q=j*GN+i;(bk.get(q)||bk.set(q,[]).get(q)).push(k);});
+  for(let j=0;j<GN;j++)for(let i=0;i<GN;i++){
+    const x=-1+i*cs,y=-1+j*cs;if(x*x+y*y>1+cs)continue;
+    for(const K of [1,2,4]){let sw=0,sv=0;
+      for(let dj=-K;dj<=K;dj++)for(let di=-K;di<=K;di++){const ii=i+di,jj=j+dj;if(ii<0||jj<0||ii>=GN||jj>=GN)continue;const a=bk.get(jj*GN+ii);if(!a)continue;
+        for(const k of a){const d2=(P[k][0]-x)**2+(P[k][1]-y)**2,w=1/(d2+1e-9);sw+=w;sv+=w*v[k];}}
+      if(sw>0){G[j*GN+i]=sv/sw;break;}}
+  }
+  return G;}
+function cbar(g,x,y,h,lo,hi){for(let k=0;k<h;k++){g.fillStyle=turbo(1-k/h);g.fillRect(x,y+k,14,1.5);}g.fillStyle='#000';g.font='11px Arial';g.textAlign='left';
+  for(let k=0;k<=4;k++)g.fillText((hi-(hi-lo)*k/4).toFixed(Math.abs(hi-lo)<.01?4:2),x+18,y+4+(h-8)*k/4);}
+const VIEW={th:Math.PI/4,el:35.264*Math.PI/180};let FAST=false;
+function drawMap(cv,G,lo,hi,title,iso){
+  const g=cv.getContext('2d'),W=cv.width,H=cv.height;g.fillStyle='#fff';g.fillRect(0,0,W,H);
+  g.fillStyle='#000';g.font='bold 13px Arial';g.textAlign='center';g.fillText(title,W*.4,16);
+  const sp=hi-lo||1,z=v=>(v-lo)/sp;
+  if(!iso){const s=Math.min(W*.74,H-50),c=s/GN,x0=(W*.8-s)/2+4,y0=28;
+    for(let j=0;j<GN;j++)for(let i=0;i<GN;i++){const v=G[j*GN+i];if(v!==v)continue;g.fillStyle=turbo(z(v));g.fillRect(x0+i*c,y0+(GN-1-j)*c,c+.6,c+.6);}
+    g.strokeStyle='#000';g.strokeRect(x0,y0,s,s);g.fillStyle='#000';g.font='11px Arial';g.fillText('ρx',x0+s/2,y0+s+14);}
+  else{const q=[],S=Math.min(W*.27,H*.3),cx=W*.4,cy=H*.58,sE=Math.sin(VIEW.el),cE=Math.cos(VIEW.el),ct=Math.cos(VIEW.th),sn=Math.sin(VIEW.th),st=FAST?2:1;
+    const P3=(i,j)=>{const x=-1+2*i/(GN-1),y=-1+2*j/(GN-1),v=G[j*GN+i];return v!==v?null:{a:x*ct-y*sn,d:x*sn+y*ct,z:z(v)*.9};};
+    for(let j=0;j<GN-st;j+=st)for(let i=0;i<GN-st;i+=st){const p=[P3(i,j),P3(i+st,j),P3(i+st,j+st),P3(i,j+st)];if(p.some(t=>!t))continue;q.push({p,d:(p[0].d+p[2].d)/2,v:G[j*GN+i]});}
+    q.sort((a,b)=>b.d-a.d);
+    q.forEach(o=>{g.fillStyle=turbo(z(o.v));g.beginPath();o.p.forEach((t,k)=>{const X=cx+t.a*S,Y=cy-(t.d*sE+t.z*cE)*S;k?g.lineTo(X,Y):g.moveTo(X,Y);});g.closePath();g.fill();g.strokeStyle=g.fillStyle;g.lineWidth=.6;g.stroke();});}
+  cbar(g,W*.8,34,H-80,lo,hi);
+}
+function vbars(cv,c,u){
+  const g=cv.getContext('2d'),W=cv.width,H=cv.height,N=c.length,L=64,R=12,T=28,B=52;
+  g.fillStyle='#fff';g.fillRect(0,0,W,H);
+  const lo=Math.min(0,mn(c)),hi=Math.max(0,mx(c)),sp=(hi-lo)||.2,y0=lo-.08*sp,y1=hi+.08*sp,Y=v=>T+(y1-v)/(y1-y0)*(H-T-B),bw=(W-L-R)/N,X=i=>L+i*bw;
+  const cut=[1,4,9,16,25,36],gn=['Tilt/Focus','Primary','Secondary','3rd','4th'];
+  g.font='12px Arial';g.textAlign='center';
+  for(let k=0;k<5&&cut[k]<N;k++){const a=cut[k],b=Math.min(cut[k+1],N);if(k%2===0){g.fillStyle='#e9ecf4';g.fillRect(X(a),T,X(b)-X(a),H-T-B);}
+    g.strokeStyle='#999';g.beginPath();g.moveTo(X(a),T);g.lineTo(X(a),H-B);g.stroke();g.fillStyle='#555';g.fillText(gn[k],(X(a)+X(b))/2,T+15);}
+  g.strokeStyle='#ddd';g.textAlign='right';
+  for(let k=0;k<=5;k++){const v=y0+(y1-y0)*k/5;g.beginPath();g.moveTo(L,Y(v));g.lineTo(W-R,Y(v));g.stroke();g.fillStyle='#000';g.fillText(v.toFixed(2),L-6,Y(v)+4);}
+  g.strokeStyle='#000';g.strokeRect(L,T,W-L-R,H-T-B);g.beginPath();g.moveTo(L,Y(0));g.lineTo(W-R,Y(0));g.stroke();
+  c.forEach((v,i)=>{g.fillStyle='#1d9b6c';g.fillRect(X(i)+bw*.15,Math.min(Y(0),Y(v)),bw*.7,Math.abs(Y(v)-Y(0)));
+    g.save();g.translate(X(i)+bw/2+4,H-B+8);g.rotate(-Math.PI/2);g.fillStyle='#000';g.textAlign='right';g.font='11px Arial';g.fillText(`Z${i}`,0,0);g.restore();});
+  g.fillStyle='#000';g.textAlign='center';g.font='bold 13px Arial';g.fillText('Zernike coefficients',(L+W-R)/2,16);
+  g.font='12px Arial';g.save();g.translate(14,(T+H-B)/2);g.rotate(-Math.PI/2);g.fillText(`Coefficient (${u})`,0,0);g.restore();g.fillText('Term number',(L+W-R)/2,H-6);
+}
+function hbars(cv,c,u){
+  const g=cv.getContext('2d'),W=cv.width,H=cv.height,N=c.length,L=Math.round(W*.3),R=12,T=10,B=36;
+  g.fillStyle='#fff';g.fillRect(0,0,W,H);
+  const lo=Math.min(0,...c),hi=Math.max(0,...c),sp=(hi-lo)||.2,x0=lo-.05*sp,x1=hi+.3*sp,X=v=>L+(v-x0)/(x1-x0)*(W-L-R),rh=(H-T-B)/N,Y=i=>T+i*rh;
+  const cut=[1,4,9,16,25,36],gn=['Tilt/Focus','Primary','Secondary','3rd','4th'];
+  g.font=Math.max(9,Math.min(12,rh*.75))+'px Arial';
+  for(let k=0;k<5&&cut[k]<N;k++){const a=cut[k],b=Math.min(cut[k+1],N);if(k%2===0){g.fillStyle='#e9ecf4';g.fillRect(L,Y(a),W-L-R,Y(b)-Y(a));}
+    g.strokeStyle='#999';g.beginPath();g.moveTo(L,Y(a));g.lineTo(W-R,Y(a));g.stroke();g.fillStyle='#555';g.textAlign='right';g.fillText(gn[k],W-R-8,(Y(a)+Y(b))/2+4);}
+  g.strokeStyle='#ddd';for(let k=0;k<=5;k++){const v=x0+(x1-x0)*k/5;g.beginPath();g.moveTo(X(v),T);g.lineTo(X(v),H-B);g.stroke();g.fillStyle='#000';g.textAlign='center';g.fillText(v.toFixed(2),X(v),H-B+14);}
+  g.strokeStyle='#000';g.strokeRect(L,T,W-L-R,H-T-B);g.beginPath();g.moveTo(X(0),T);g.lineTo(X(0),H-B);g.stroke();
+  c.forEach((v,i)=>{g.fillStyle='#1d9b6c';g.fillRect(Math.min(X(0),X(v)),Y(i)+rh*.15,Math.abs(X(v)-X(0)),rh*.7);g.fillStyle='#000';g.textAlign='right';g.fillText(`Z${i}  ${NAMES[i]}`,L-5,Y(i)+rh*.7);});
+  g.textAlign='center';g.fillText(`Coefficient (${u})`,(L+W-R)/2,H-6);
+}
+
+// ---- Fit and render ----
+let res=null;
+const randn=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*Math.PI*Math.random());
+$('run').onclick=()=>{
+  try{
+    const N=+$('nterms').value,P=[],w=[],isLab=mode==='up'&&!!lab;let truth=null,info,total,src,simLines=[],unit='waves',ptt=false,mask=1;
+    if(mode==='sim'){
+      const eff=zv.map((v,i)=>zu[i]?v:0),n=101;info=['Pupil center (x, y)','0.0000, 0.0000','Pupil radius','1.0000'];
+      for(let i=0;i<n;i++)for(let j=0;j<n;j++){const x=-1+2*i/(n-1),y=-1+2*j/(n-1);if(x*x+y*y<=1){P.push([x,y]);w.push(evalZ(eff,x,y));}}
+      if($('noise').checked)for(let k=0;k<w.length;k++)w[k]+=.01*randn();
+      truth=eff.slice(0,N);total=P.length;src='Simulator (Zernike)';
+      simLines=eff.map((v,i)=>[i,v]).filter(a=>a[1]).map(a=>`Z${a[0]}`.padEnd(6)+NAMES[a[0]].padEnd(20)+a[1].toFixed(3)+' waves');
+    }else if(isLab){
+      if(!lab.err_um)throw new Error('Fix the lab settings first.');
+      mask=+$('lMask').value;if(!(mask>0))throw new Error('Mask radius must be positive.');
+      const wl=+$('lWl').value,waves=$('lUnit').value==='waves',scale=waves?wl/1000:1;unit=waves?'waves':'µm';ptt=$('lPtt').checked;
+      lab.x.forEach((x,i)=>{const xn=x/mask,yn=lab.y[i]/mask;if(xn*xn+yn*yn<=1+1e-9){P.push([xn,yn]);w.push(lab.err_um[i]/scale);}});
+      total=lab.x.length;src=fileName;info=['Pupil center (x, y)','0.0000, 0.0000','Pupil radius (mm)',mask.toFixed(4)];
+      simLines=[`Nominal surface: R = ${+$('lR').value} mm, K = ${+$('lK').value}, A8 = ${(+$('lA8').value).toPrecision(4)}`,`Mask radius: ${mask.toFixed(3)} mm${$('lAuto').checked?' (auto-detected)':''}`,`Piston/tip/tilt removed: ${ptt?'On':'Off'}`,'Form error = measured Z - nominal Z',`Reported in ${waves?'waves':'microns'} (wavelength ${wl.toFixed(1)} nm)`,`Difference from instrument Error column: ${lab.check.toFixed(4)} um RMS`];
+    }else{
+      if(!fileData||!fileData.length)throw new Error('Load a data file first.');
+      const p=autoPupil(fileData);total=fileData.length;src=fileName;info=['Pupil center (x, y)',`${p.cx.toFixed(4)}, ${p.cy.toFixed(4)}`,'Pupil radius',p.R.toFixed(4)];
+      fileData.forEach(r=>{const x=(r[0]-p.cx)/p.R,y=(r[1]-p.cy)/p.R;if(x*x+y*y<=1+1e-9){P.push([x,y]);w.push(r[2]);}});
+    }
+    const A=P.map(p=>row(p[0],p[1],N)),c=fitZ(A,w,N);let fv=A.map(a=>a.reduce((s,v,k)=>s+v*c[k],0)),W=w;const rv=w.map((v,i)=>v-fv[i]),used=c.slice();
+    let S;
+    if(isLab){
+      if(ptt){used[0]=used[1]=used[2]=0;const pt=P.map(p=>c[0]+c[1]*p[0]+c[2]*p[1]);W=w.map((v,i)=>v-pt[i]);fv=fv.map((v,i)=>v-pt[i]);}
+      const Wg=[];for(let i=-100;i<=100;i++)for(let j=-100;j<=100;j++){const x=i/100,y=j/100;if(x*x+y*y<=1+1e-9)Wg.push(evalZ(used,x,y));}
+      const sst=W.reduce((q,v)=>q+(v-mean(W))**2,0);
+      S={pvIn:pv(W),rmsIn:rms(W),pvFit:pv(Wg),rmsFit:ptt?Math.sqrt(mean(Wg.map(v=>v*v))):rms(Wg),r2:1-rv.reduce((q,v)=>q+v*v,0)/Math.max(sst,2.2e-16)};
+    }else{const sst=w.reduce((q,v)=>q+(v-mean(w))**2,0);S={pvIn:pv(w),rmsIn:rms(w),pvFit:pv(fv),rmsFit:rms(fv),r2:sst>1e-12?1-rv.reduce((q,v)=>q+v*v,0)/sst:1};}
+    S.pvRes=pv(rv);S.rmsRes=rms(rv);
+    res={P,w:W,fv,rv,c,used,truth,N,total,src,info,simLines,S,unit,isLab,
+      lab:isLab?{x:lab.x,y:lab.y,z:lab.z,r:lab.r,err:lab.err_um,mask}:null,
+      date:new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})};
+    render();$('pdf').disabled=$('csv').disabled=false;setStatus(`Fit complete (${P.length} points). Report tab is ready.`,'ok');
+  }catch(e){setStatus(e.message,'err');}
+};
+function stats(){const S=res.S,u=res.unit;return[[`Input P-V (${u})`,S.pvIn],[`Input RMS (${u})`,S.rmsIn],[`Fit P-V (${u})`,S.pvFit],[`Fit RMS (${u})`,S.rmsFit],[`Residual P-V (${u})`,S.pvRes],[`Residual RMS (${u})`,S.rmsRes]];}
+const COL=['#2872c8','#2872c8','#1d9b6c','#1d9b6c','#d9731c','#d9731c'];
+function maps(cvs,iso){const r=res,u=r.unit,G=r.G||(r.G=[gridify(r.P,r.w),gridify(r.P,r.fv),gridify(r.P,r.rv)]),f=a=>a.filter(v=>v===v),lo=Math.min(...f(G[0]),...f(G[1])),hi=Math.max(...f(G[0]),...f(G[1])),rm=Math.max(Math.max(...f(G[2]).map(Math.abs)),1e-3*(u==='waves'?1:1));
+  drawMap(cvs[0],G[0],lo,hi,`Input Wavefront (${u})`,iso);drawMap(cvs[1],G[1],lo,hi,`Zernike Fit (${u})`,iso);drawMap(cvs[2],G[2],-rm,rm,`Residual (${u})`,iso);}
+const f5=v=>(Math.abs(v)<5e-6?0:v).toFixed(5);
+const tbl=()=>`<tr><th>Term</th><th>Description</th><th class="r">Fitted</th><th class="r">${res.isLab?'Used':'True'}</th></tr>`+res.c.map((v,i)=>`<tr class="${Math.abs(res.used[i])>=5e-4?'hl':''}"><td>Z${i}</td><td>${NAMES[i]}</td><td class="r">${f5(v)}</td><td class="r">${res.isLab?f5(res.used[i]):res.truth?f5(res.truth[i]):'--'}</td></tr>`).join('');
+function render(){
+  const r=res;maps([$('m0'),$('m1'),$('m2')],$('view').value==='3');
+  $('cards').innerHTML=stats().map((s,i)=>`<div class="card"><small>${s[0]}</small><b style="color:${COL[i]}">${s[1].toFixed(4)}</b></div>`).join('')+`<div class="card"><small>Fit quality, R²</small><b style="color:#7b43b5">${r.S.r2.toFixed(4)}</b></div><div class="card"><small>Source</small><b style="font-size:14px">${r.src}</b></div>`;
+  $('tbl').innerHTML=tbl();vbars($('bars'),r.used,r.unit);$('rotHint').hidden=$('view').value!=='3';buildReport();
+}
+const redraw3=()=>{if(res&&$('view').value==='3')maps([$('m0'),$('m1'),$('m2')],true);};
+$('view').onchange=()=>{const three=$('view').value==='3';$('rotHint').hidden=!three;['m0','m1','m2'].forEach(id=>{$(id).style.cursor=three?'grab':'default';});if(res)maps([$('m0'),$('m1'),$('m2')],three);};
+let drag=null,raf=0;
+['m0','m1','m2'].forEach(id=>{const c=$(id);c.style.touchAction='none';
+  c.onpointerdown=e=>{if($('view').value!=='3'||!res)return;drag={x:e.clientX,y:e.clientY};c.setPointerCapture(e.pointerId);c.style.cursor='grabbing';};
+  c.onpointermove=e=>{if(!drag)return;VIEW.th+=(e.clientX-drag.x)*.012;VIEW.el=Math.min(1.5,Math.max(.1,VIEW.el+(e.clientY-drag.y)*.008));drag={x:e.clientX,y:e.clientY};FAST=true;if(!raf)raf=requestAnimationFrame(()=>{raf=0;redraw3();});};
+  c.onpointerup=c.onpointercancel=()=>{if(!drag)return;drag=null;FAST=false;c.style.cursor='grab';redraw3();};
+  c.ondblclick=()=>{VIEW.th=Math.PI/4;VIEW.el=35.264*Math.PI/180;redraw3();};});
+
+// ---- Report: Letter-size pages, saved as PDF through the browser's print dialog ----
+function buildReport(){
+  const r=res,u=r.unit,t=$('rTitle').value||'WaveLab — Zernike Fit Report',mem=$('rMem').value||'--',tot=r.isLab?5:4;let n=0;
+  const pg=(h,b)=>`<div class="page"><div class="ph">${h}</div><div class="pb">${b}</div><div class="pf"><span>WaveLab · ${t}</span><span>Page ${++n} of ${tot}</span></div></div>`;
+  const kv=[['Date',r.date],['Group members',mem],['Data source',r.src],['Points used / total',`${r.P.length} / ${r.total}`],[r.info[0],r.info[1]],[r.info[2],r.info[3]],['Zernike terms fitted',`Wyant Z0-Z${r.N-1}`]].map(a=>`<span>${a[0]}</span><b>${a[1]}</b>`).join('');
+  const rc=stats().map((s,i)=>`<div style="border-color:${COL[i]}">${s[0]}<b style="color:${COL[i]}">${s[1].toFixed(4)}</b></div>`).join('')+`<div style="grid-column:3;grid-row:1/4;display:flex;flex-direction:column;justify-content:center;text-align:center;border:0">Fit quality, R²<b style="font-size:46px;color:#7b43b5">${r.S.r2.toFixed(4)}</b></div>`;
+  const mp='<div class="mg"><h4>Overhead view</h4><h4>Isometric 3D view</h4>'+[0,1,2].map(k=>`<canvas id="ro${k}" width="360" height="285"></canvas><canvas id="ri${k}" width="360" height="285"></canvas>`).join('')+'</div>';
+  const info=r.simLines.length?`<h3>${r.isLab?'Lab data settings':'Simulator inputs'}</h3><pre>${r.isLab?'':'Mode: Zernike\n'}${r.simLines.join('\n')}</pre>`:'';
+  $('report').innerHTML=pg(t,`<h3>Details</h3><div class="kv">${kv}</div><h3>Results</h3><div class="rc">${rc}</div>${info}`)
+   +(r.isLab?pg('Lab data','<h3>Measured sag (mm)</h3><canvas id="rl1" width="720" height="400" style="width:100%"></canvas><h3>Form error vs. radius (before piston/tip/tilt removal)</h3><canvas id="rl2" width="720" height="330" style="width:100%"></canvas>'):'')
+   +pg('WaveLab maps',mp)+pg('Zernike coefficient chart','<canvas id="rb" width="720" height="880" style="width:100%"></canvas>')+pg(`Zernike coefficients (${u})`,`<table style="font-size:12.5px">${tbl()}</table>`);
+  maps([0,1,2].map(k=>$('ro'+k)),false);maps([0,1,2].map(k=>$('ri'+k)),true);hbars($('rb'),r.used,u);
+  if(r.isLab){scat($('rl1'),r.lab.x,r.lab.y,r.lab.z);plotRad($('rl2'),r.lab.r,r.lab.err,r.lab.mask);}
+}
+$('rTitle').oninput=$('rMem').oninput=()=>{if(res)buildReport();};
+$('pdf').onclick=()=>{buildReport();window.print();};
+$('csv').onclick=()=>{const r=res;const s=`"${$('rTitle').value}"\nDate,"${r.date}"\nSource,"${r.src}"\nTerm,Description,Fitted (${r.unit}),${r.isLab?'Used':'True'} (${r.unit})\n`+r.c.map((v,i)=>`Z${i},"${NAMES[i]}",${v.toFixed(8)},${r.isLab?r.used[i].toFixed(8):r.truth?r.truth[i].toFixed(8):''}`).join('\n')+'\n';
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/csv'}));a.download='wavelab_zernike_fit.csv';a.click();};
+preset(MIX);
+$('view').dispatchEvent(new Event('change'));
+</script>
+</body>
+</html>
