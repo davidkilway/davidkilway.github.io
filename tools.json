@@ -3,7 +3,7 @@
     {
       "title": "Wavefront",
       "description": "Build or upload a wavefront, fit Wyant Zernike terms, and inspect the fit and residual.",
-      "url": "tools/zernike-fitter.html"
+      "url": "tools/wavelab.html"
     }
   ]
 }
