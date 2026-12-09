@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tools — David Kilway</title>
+<style>
+:root{--bg:#F5F4F0;--surface:#EDECEA;--ink:#1C1C1A;--ink-soft:rgba(28,28,26,.62);--rule:#1C1C1A;--rule-soft:rgba(28,28,26,.14)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:Georgia,serif;font-size:16px;line-height:1.6;min-height:100vh;display:flex;flex-direction:column}
+.spectrum{height:5px;width:100%;background:linear-gradient(90deg,#7B4BA8 0%,#4169B8 18%,#2E9ECC 34%,#3BAF72 50%,#C8C030 66%,#E08030 82%,#C04040 100%);position:fixed;top:0;left:0;z-index:100}
+nav{position:fixed;top:5px;left:0;right:0;z-index:99;background:var(--bg);border-bottom:1px solid var(--rule);padding:0 40px;height:52px;display:flex;align-items:center;justify-content:space-between}
+.nav-name{font-size:15px;color:var(--ink);text-decoration:none}.nav-links{display:flex;gap:32px;list-style:none}.nav-links a{font-size:14px;color:var(--ink);text-decoration:none;position:relative;padding-bottom:2px}.nav-links a:after{content:"";position:absolute;bottom:0;left:0;width:0;height:1px;background:var(--ink);transition:width .2s}.nav-links a:hover:after,.nav-links a.active:after{width:100%}
+main{width:min(100% - 80px,1000px);margin:0 auto;padding:112px 0 64px;flex:1}
+.header{display:flex;justify-content:space-between;align-items:center;gap:24px;margin-bottom:28px}.page-title{font-size:30px;font-weight:normal;letter-spacing:-.02em}
+.search{width:min(100%,280px);font:13px "Courier New",monospace;background:var(--surface);border:1px solid var(--rule-soft);color:var(--ink);padding:10px 13px;outline:none}.search:focus{border-color:var(--ink)}.search::placeholder{color:var(--ink-soft)}
+.tools-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.tool-card{display:block;min-height:112px;padding:18px 19px;background:var(--surface);border:1px solid var(--rule-soft);color:inherit;text-decoration:none;transition:transform .15s,border-color .15s,background .15s}.tool-card:hover{border-color:var(--ink);background:#E8E7E3;transform:translateY(-2px)}
+.tool-title{font-size:18px;font-weight:normal;margin-bottom:7px}.tool-description{font-size:13px;line-height:1.5;color:var(--ink-soft)}
+.empty{grid-column:1/-1;padding:24px 0;color:var(--ink-soft);font-style:italic}
+footer{border-top:2px solid var(--rule);padding:22px 40px;display:flex;justify-content:space-between;align-items:center}.footer-note{font:11px "Courier New",monospace;letter-spacing:.05em}
+@media(max-width:650px){nav{padding:0 20px}.nav-links{gap:15px}main{width:calc(100% - 40px);padding-top:96px}.header{align-items:stretch;flex-direction:column;gap:14px}.search{width:100%}.tools-grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}footer{padding:20px;gap:8px;flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="spectrum"></div>
+<nav>
+  <a href="index.html" class="nav-name">David Kilway</a>
+  <ul class="nav-links">
+    <li><a href="index.html">About</a></li>
+    <li><a href="projects.html">Projects</a></li>
+    <li><a href="tools.html" class="active">Tools</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul>
+</nav>
+<main>
+  <div class="header">
+    <h1 class="page-title">Tools</h1>
+    <input class="search" id="searchInput" type="search" placeholder="Search tools..." aria-label="Search tools">
+  </div>
+  <div class="tools-grid" id="toolsGrid" aria-live="polite"></div>
+</main>
+<footer><span class="footer-note">davidkilway.github.io</span><span class="footer-note">Interactive tools</span></footer>
+<script>
+var allTools=[];
+function renderTools(){
+  var query=document.getElementById('searchInput').value.trim().toLowerCase();
+  var matches=allTools.filter(function(tool){return (tool.title+' '+tool.description).toLowerCase().includes(query);});
+  var grid=document.getElementById('toolsGrid');
+  if(!matches.length){grid.innerHTML='<p class="empty">No tools found.</p>';return;}
+  grid.innerHTML=matches.map(function(tool){
+    var card=document.createElement('a');
+    card.className='tool-card';card.href=tool.url;
+    var title=document.createElement('h2');title.className='tool-title';title.textContent=tool.title;
+    var description=document.createElement('p');description.className='tool-description';description.textContent=tool.description;
+    card.append(title,description);return card.outerHTML;
+  }).join('');
+}
+document.getElementById('searchInput').addEventListener('input',renderTools);
+fetch('tools.json').then(function(response){if(!response.ok)throw new Error('Could not load tools.');return response.json();}).then(function(data){allTools=data.projects||[];renderTools();}).catch(function(){document.getElementById('toolsGrid').innerHTML='<p class="empty">Tools could not be loaded. Please try again later.</p>';});
+</script>
+</body>
+</html>
