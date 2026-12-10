@@ -38,30 +38,29 @@ button.danger:hover{background:#f8e0e0;}
 .tabrow>button.active{border-bottom-color:var(--blue);color:var(--blue);font-weight:bold;}
 .tabcontent{padding-top:8px;display:none;} .tabcontent.active{display:block;}
 .hint{font-size:11px;color:var(--gray);white-space:pre-line;line-height:1.4;}
-#output-panel{display:flex;flex-direction:column;overflow:hidden;}
+#output-panel{display:flex;flex-direction:column;overflow:visible;}
 .otabrow{display:flex;border-bottom:1px solid var(--line);}
 .otabrow>button{flex:0 0 auto;border:none;background:none;padding:6px 12px;font-size:12px;border-bottom:2px solid transparent;color:#333;}
 .otabrow>button.active{border-bottom-color:var(--blue);color:var(--blue);font-weight:bold;}
 .ocontent{display:none;padding-top:6px;} .ocontent.active{display:block;}
-.maprow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;height:300px;}
-.maprow canvas{width:100%;height:100%;border:1px solid var(--line);background:#fff;}
-.cliff-body{display:grid;grid-template-columns:1.4fr 1fr;gap:6px;height:290px;}
-#cliff-plot,#cliff-map{width:100%;height:100%;border:1px solid var(--line);background:#fff;}
+.cw{position:relative;min-width:0;min-height:0;background:#fff;border:1px solid var(--line);}
+.cw canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block;}
+.maprow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;height:330px;}
+.cliff-body{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:6px;height:340px;}
 .cliff-controls{display:grid;grid-template-columns:125px 90px 1fr 150px 230px;gap:6px;align-items:center;margin-bottom:6px;}
-.lab-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;}
-.lab-cell{height:200px;background:#fff;border:1px solid var(--line);}
+.lab-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}
+.lab-cell{height:300px;}
 #lab-answer{background:#f8f5e8;border:1px solid #d4c98e;border-radius:4px;padding:6px;font-size:11px;white-space:pre-wrap;line-height:1.35;margin-top:6px;}
 #cliff-info{font-size:11px;color:#4d4d4d;margin-top:6px;line-height:1.3;}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px;}
 .card{background:#fff;border:1px solid var(--line);border-radius:4px;padding:6px;text-align:center;}
-.card .cap{font-size:9px;color:#737373;text-transform:uppercase;}
+.card .cap{font-size:9px;color:#737373;}
 .card .val{font-size:16px;font-weight:bold;}
 #dominant{font-size:11px;font-weight:bold;color:#404040;margin-top:6px;}
-#coeff-wrap{display:grid;grid-template-columns:470px 1fr;gap:6px;margin-top:6px;}
-#coeff-table{width:100%;border-collapse:collapse;font-size:11px;max-height:220px;overflow-y:auto;display:block;}
+#coeff-table{width:100%;border-collapse:collapse;font-size:11px;}
 #coeff-table thead{position:sticky;top:0;background:#f7f8fa;}
 #coeff-table th,#coeff-table td{border:1px solid var(--line);padding:2px 4px;text-align:left;}
-#bar-chart{width:100%;height:250px;border:1px solid var(--line);background:#fff;}
+#bar-chart{width:100%;height:340px;margin-top:8px;border:1px solid var(--line);background:#fff;}
 .sim-table{width:100%;border-collapse:collapse;font-size:11px;max-height:260px;overflow-y:auto;display:block;}
 .sim-table thead{position:sticky;top:0;background:#f7f8fa;}
 .sim-table th,.sim-table td{border:1px solid var(--line);padding:2px 4px;}
@@ -227,9 +226,9 @@ button.danger:hover{background:#f8e0e0;}
 
     <div class="ocontent active" id="maps-content">
       <div class="maprow">
-        <canvas id="ax-input"></canvas>
-        <canvas id="ax-fit"></canvas>
-        <canvas id="ax-resid"></canvas>
+        <div class="cw"><canvas id="ax-input"></canvas></div>
+        <div class="cw"><canvas id="ax-fit"></canvas></div>
+        <div class="cw"><canvas id="ax-resid"></canvas></div>
       </div>
     </div>
 
@@ -247,20 +246,20 @@ button.danger:hover{background:#f8e0e0;}
         <div class="hint">Red = mask radius. Green dotted = detected cliff.</div>
       </div>
       <div class="cliff-body">
-        <canvas id="cliff-plot"></canvas>
-        <canvas id="cliff-map"></canvas>
+        <div class="cw"><canvas id="cliff-plot"></canvas></div>
+        <div class="cw"><canvas id="cliff-map"></canvas></div>
       </div>
       <div id="cliff-info">Load a lab (.opm) file to use the cliff visualizer.</div>
     </div>
 
     <div class="ocontent" id="lab-content">
       <div class="lab-grid">
-        <canvas id="lab-sag" class="lab-cell"></canvas>
-        <canvas id="lab-nom" class="lab-cell"></canvas>
-        <canvas id="lab-err" class="lab-cell"></canvas>
-        <canvas id="lab-mask" class="lab-cell"></canvas>
-        <canvas id="lab-coef" class="lab-cell"></canvas>
-        <canvas id="lab-fit" class="lab-cell"></canvas>
+        <div class="cw lab-cell"><canvas id="lab-sag"></canvas></div>
+        <div class="cw lab-cell"><canvas id="lab-nom"></canvas></div>
+        <div class="cw lab-cell"><canvas id="lab-err"></canvas></div>
+        <div class="cw lab-cell"><canvas id="lab-mask"></canvas></div>
+        <div class="cw lab-cell"><canvas id="lab-coef"></canvas></div>
+        <div class="cw lab-cell"><canvas id="lab-fit"></canvas></div>
       </div>
       <div id="lab-answer"></div>
     </div>
@@ -282,14 +281,12 @@ button.danger:hover{background:#f8e0e0;}
       <button id="help-btn">What do P-V / RMS / R&sup2; mean?</button>
     </div>
 
-    <div id="coeff-wrap">
-      <div>
-        <table id="coeff-table">
-          <thead><tr><th>Term</th><th>Description</th><th>Fitted (waves)</th><th>True (waves)</th></tr></thead>
-          <tbody></tbody>
-        </table>
-      </div>
-      <canvas id="bar-chart"></canvas>
+    <canvas id="bar-chart"></canvas>
+    <div style="overflow-x:auto;margin-top:8px">
+      <table id="coeff-table">
+        <thead><tr><th>Term</th><th>Description</th><th>Fitted (waves)</th><th>True (waves)</th></tr></thead>
+        <tbody></tbody>
+      </table>
     </div>
   </div>
 </div>
@@ -310,6 +307,7 @@ function median(a){if(!a.length)return 0;const b=Array.from(a).sort((x,y)=>x-y);
 function maxOf(a){let m=-Infinity;for(const v of a)if(v>m)m=v;return m;}
 function minOf(a){let m=Infinity;for(const v of a)if(v<m)m=v;return m;}
 function hypotAll(x,y){const r=new Float64Array(x.length);for(let i=0;i<x.length;i++)r[i]=Math.hypot(x[i],y[i]);return r;}
+function downloadText(text,name,mime){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:mime||'text/plain'}));a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
 function showEl(el,show){if(show)el.classList.remove('hidden');else el.classList.add('hidden');}
 function $(sel){return document.querySelector(sel);}
 
@@ -506,7 +504,7 @@ function PresetCoefficients(nterms){
    ========================================================================== */
 /** Bilinear scatter interpolation approximating scatteredInterpolant 'linear'/'none'. */
 function gridForDisplay(x,y,v){
-  const NG=201, x0=-1, x1=1;
+  const NG=201, x0=-1, y0=-1, x1=1;
   const dx=(x1-x0)/(NG-1);
   const N=v.length;
 
@@ -530,10 +528,6 @@ function gridForDisplay(x,y,v){
 
   const Wg=new Float64Array(NG*NG).fill(NaN);
   const K=8;
-  for(let gy=0;gy<NG;gy++){
-    const yy=y0=y0; // (undefined, replaced)
-  }
-  // (corrected loops below)
   for(let gy=0; gy<NG; gy++){
     const yq = y0 + gy*dx;
     for(let gx=0; gx<NG; gx++){
@@ -568,7 +562,6 @@ function gridForDisplay(x,y,v){
   return {NG, x0, dx, Wg};
 }
 
-const y0 = -1; // for gridForDisplay
 
 /** turbo colormap (Google) - t in [0,1] -> [r,g,b] 0..1 */
 function turbo(t){
@@ -689,6 +682,7 @@ function readMATValues(u8,off,size,rtype,classId,le){
   return out;
 }
 
+function elemSpan(t){return t.small?8:8+Math.ceil(t.size/8)*8;}
 async function parseMATElement(u8,off,le,out){
   const tag=readTag(u8,off,le);
   const padded=tag.size + ((tag.size%8)?(8-(tag.size%8)):0);
@@ -702,7 +696,7 @@ async function parseMATElement(u8,off,le,out){
       io=await parseMATElement(un,io,le,out);
       if(io<=before) break;
     }
-    return off+(tag.small?4:8)+padded;
+    return tag.dataOffset+tag.size;
   }
 
   if(tag.type===14){ // miMATRIX
@@ -713,27 +707,27 @@ async function parseMATElement(u8,off,le,out){
     const flagBuf=new DataView(u8.buffer,u8.byteOffset+flagOff,t.size);
     const flags=flagOff>=0 && t.size>=4? flagBuf.getUint32(0,le) : 0;
     const classId=flags & 0xFF;
-    o+= (t.small?4:8) + t.size + ((t.size%8)?(8-(t.size%8)):0);
+    o+=elemSpan(t);
     // dims
     t=readTag(u8,o,le);
     const dimDv=new DataView(u8.buffer,u8.byteOffset+t.dataOffset,t.size);
     const dims=[]; for(let i=0;i<t.size/4;i++) dims.push(dimDv.getInt32(i*4,le));
-    o+=(t.small?4:8)+t.size+((t.size%8)?(8-(t.size%8)):0);
+    o+=elemSpan(t);
     // name
     t=readTag(u8,o,le);
     let name='';
     try{name=new TextDecoder().decode(u8.subarray(t.dataOffset,t.dataOffset+t.size));}catch(e){}
-    o+=(t.small?4:8)+t.size+((t.size%8)?(8-(t.size%8)):0);
+    o+=elemSpan(t);
     // real part
     t=readTag(u8,o,le);
     const vals=readMATValues(u8,t.dataOffset,t.size,t.type,classId,le);
-    o+=(t.small?4:8)+t.size+((t.size%8)?(8-(t.size%8)):0);
+    o+=elemSpan(t);
 
     if(name) out[name]={class:classId, dims, values:vals};
-    return off+(tag.small?4:8)+padded;
+    return off+elemSpan(tag);
   }
 
-  return off+(tag.small?4:8)+padded;
+  return off+elemSpan(tag);
 }
 
 async function loadMATFile(arrayBuffer){
@@ -799,7 +793,7 @@ async function LoadWavefrontData(file){
   for(let i=0;i<X.length;i++){
     if(isFinite(X[i])&&isFinite(Y[i])&&isFinite(W[i])){fx.push(X[i]);fy.push(Y[i]);fw.push(W[i]);}
   }
-  if(fw.length<9) msg='The file has fewer than 9 valid data points (the minimum fit-term count).';
+  if(fw.length<9) return {X:[],Y:[],W:[],msg:'The file has fewer than 9 valid data points (the minimum fit-term count).'};
   return {X:fx,Y:fy,W:fw,msg:''}; // return without fail (partial data ok)
 }
 
@@ -940,45 +934,23 @@ function DetectRolloffRadius(x,y,err_um,physicalCap){
 }
 
 function AnalyzeFit(x,y,w,isLab,removePTT,nterms){
-  const {coeffs,fv,rv,stats}=FitZernike_Wyant(x,y,w,nterms);
-  let used=Array.from(coeffs);
-  if(!isLab) return {coeffs,fv,rv,stats,used};
-  if(removePTT){
-    used[0]=0;used[1]=0;used[2]=0;
-    const N=w.length;
-    const ptt=new Float64Array(N);
-    for(let i=0;i<N;i++) ptt[i]=coeffs[0]+coeffs[1]*x[i]+coeffs[2]*y[i];
-    const w2=new Float64Array(N), fv2=new Float64Array(N);
-    for(let i=0;i<N;i++){w2[i]=w[i]-ptt[i]; fv2[i]=fv[i]-ptt[i];}
-    w=w2; fv=fv2;
-    // recompute stats
-    const wArr=Array.from(w), rvArr=Array.from(rv);
-    stats.PV_input=maxOf(wArr)-minOf(wArr);
-    stats.RMS_input=stdev_p(wArr);
-    let sst=0; const mw=mean(wArr);
-    for(let i=0;i<N;i++) sst+=(w[i]-mw)*(w[i]-mw);
-    let ssr=0; for(let i=0;i<N;i++) ssr+=rv[i]*rv[i];
+  let {coeffs,fv,rv,stats}=FitZernike_Wyant(x,y,w,nterms);
+  const used=Array.from(coeffs); let win=Array.from(w);
+  if(isLab&&removePTT){
+    used[0]=used[1]=used[2]=0;
+    const N=w.length,fv2=new Float64Array(N); win=new Array(N);
+    for(let i=0;i<N;i++){const p=coeffs[0]+coeffs[1]*x[i]+coeffs[2]*y[i];win[i]=w[i]-p;fv2[i]=fv[i]-p;}
+    fv=fv2;
+    stats.PV_input=maxOf(win)-minOf(win); stats.RMS_input=stdev_p(win);
+    const mw=mean(win); let sst=0,ssr=0;
+    for(let i=0;i<N;i++){sst+=(win[i]-mw)**2; ssr+=rv[i]*rv[i];}
     stats.R2=1-ssr/Math.max(sst,1e-300);
-    // PV/RMS fit on grid
-    const NG=201;
-    let Wmin=Infinity, Wmax=-Infinity, Wss=0, Wcnt=0, Wsum=0;
-    for(let gy=0;gy<NG;gy++){
-      const yy=-1+gy*0.01;
-      for(let gx=0;gx<NG;gx++){
-        const xx=-1+gx*0.01;
-        if(Math.hypot(xx,yy)>1+1e-9) continue;
-        let s=0;
-        // evaluate with used coeffs
-        for(let j=0;j<nterms;j++) s+=used[j]*zernikeTermValue(j,xx,yy);
-        if(s<Wmin)Wmin=s; if(s>Wmax)Wmax=s;
-        Wsum+=s; Wss+=s*s; Wcnt++;
-      }
-    }
-    stats.PV_fit=Wmax-Wmin;
-    if(removePTT) stats.RMS_fit=Math.sqrt(Wss/Wcnt);
-    else stats.RMS_fit=Math.sqrt(Wss/Wcnt - Math.pow(Wsum/Wcnt,2));
+    const xg=[],yg=[];
+    for(let j=-100;j<=100;j++)for(let i=-100;i<=100;i++){const a=i/100,b=j/100;if(a*a+b*b<=1+1e-9){xg.push(a);yg.push(b);}}
+    const g=EvalZernike_Wyant(used,xg,yg); let s2=0; for(const v of g)s2+=v*v;
+    stats.PV_fit=maxOf(g)-minOf(g); stats.RMS_fit=Math.sqrt(s2/g.length);
   }
-  return {coeffs,fv,rv,stats,used};
+  return {coeffs,fv,rv,stats,used,win};
 }
 
 /** Evaluate single Zernike term j at point (x,y) - used for grid stats. */
@@ -1044,258 +1016,108 @@ function fitCanvas(cv){
   return {ctx, w, h};
 }
 
-/** Render a prepared 201x201 map (Wg with NaN outside) into a canvas.
-    Grid spans [-1,1] in units (unless xRange/yRange given). */
-function drawMap2D(cv, grid, title, unit, clims, xRange, yRange){
-  const {ctx,w,h}=fitCanvas(cv);
+function niceTicks(lo,hi,n){
+  const span=hi-lo; if(!(span>0)) return [lo];
+  const raw=span/(n||5),pw=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/pw,step=(f<1.5?1:f<3?2:f<7?5:10)*pw,t=[];
+  for(let v=Math.ceil(lo/step-1e-9)*step;v<=hi+step*1e-9;v+=step) t.push(Math.abs(v)<step*1e-9?0:+v.toPrecision(10));
+  return t;
+}
+const fmtTick=v=>String(+v.toPrecision(6));
+function robustLimits(vals,p){const a=Float64Array.from(vals).sort(),n=a.length;if(!n)return [0,1];
+  let lo=a[Math.floor(p*(n-1))],hi=a[Math.ceil((1-p)*(n-1))];if(hi-lo<1e-3){lo=a[0];hi=a[n-1];}return colorLimits([lo,hi]);}
+function robustAbs(vals,q){const a=Float64Array.from(vals,Math.abs).sort(),n=a.length;return n?a[Math.floor(q*(n-1))]:0;}
+function axLabel(ctx,txt,x,y){
   ctx.save();
-  ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);
-  const mL=48,mR=70,mT=26,mB=32;
-  const pw=w-mL-mR, ph=h-mT-mB;
-
-  const NG=grid.NG;
-  const off=document.createElement('canvas');
-  off.width=NG; off.height=NG;
-  const octx=off.getContext('2d');
-  const img=octx.createImageData(NG,NG);
-  const [lo,hi]=clims;
-  const span=hi-lo||1;
-  for(let gy=0;gy<NG;gy++){
-    // gridForDisplay row-major: Wg[gy*NG+gx]
-    for(let gx=0;gx<NG;gx++){
-      const v=grid.Wg[gy*NG+gx];
-      const off4=(gy*NG+gx)*4;
-      if(!isFinite(v)){ img.data[off4+3]=0; continue; }
-      const t=(v-lo)/span;
-      const [r,g,b]=turboRGB(t);
-      img.data[off4]=r;img.data[off4+1]=g;img.data[off4+2]=b;img.data[off4+3]=255;
-    }
-  }
-  octx.putImageData(img,0,0);
-  // Draw to canvas with vertical flip if needed (grid y increases upward)
-  ctx.imageSmoothingEnabled=false;
-  ctx.save();
-  ctx.translate(mL,mT);
-  // We want y increasing upward: draw flipped
-  ctx.scale(pw/NG, -ph/NG);
-  ctx.translate(0, -NG);
-  ctx.drawImage(off,0,0);
-  ctx.restore();
-
-  // Axes
-  ctx.strokeStyle='#333';ctx.lineWidth=1;
-  ctx.strokeRect(mL,mT,pw,ph);
-  ctx.fillStyle='#222';ctx.font='10px sans-serif';ctx.textAlign='center';
-  ctx.fillText('ρx', mL+pw/2, h-12);
-  ctx.save();ctx.translate(14,mT+ph/2);ctx.rotate(-Math.PI/2);ctx.fillText('ρy',0,0);ctx.restore();
-  ctx.font='bold 10px sans-serif';ctx.fillText(title, mL+pw/2, 16);
-
-  // Colorbar
-  const cbX=mL+pw+8, cbW=16, cbY=mT, cbH=ph;
-  for(let iy=0;iy<cbH;iy++){
-    const t=1-iy/(cbH-1);
-    const [r,g,b]=turboRGB(t);
-    ctx.fillStyle=`rgb(${r},${g},${b})`;
-    ctx.fillRect(cbX, cbY+iy, cbW, 1);
-  }
-  ctx.strokeStyle='#333';ctx.strokeRect(cbX,cbY,cbW,cbH);
-  ctx.fillStyle='#222';ctx.font='9px sans-serif';ctx.textAlign='left';
-  for(let i=0;i<=4;i++){
-    const v=lo+(hi-lo)*i/4;
-    const py=cbY+cbH-(i/4)*(cbH-1);
-    ctx.fillText(v.toFixed(3), cbX+cbW+3, py+3);
-  }
-  ctx.save();
+  if(txt[0]==='ρ'&&txt.length===2){
+    ctx.font='italic 13px serif';const w1=ctx.measureText('ρ').width;ctx.font='9px sans-serif';const w2=ctx.measureText(txt[1]).width;
+    const sx=x-(w1+w2)/2;ctx.textAlign='left';ctx.font='italic 13px serif';ctx.fillText('ρ',sx,y);ctx.font='9px sans-serif';ctx.fillText(txt[1],sx+w1,y+3);
+  } else {ctx.textAlign='center';ctx.fillText(txt,x,y);}
   ctx.restore();
 }
-
-function drawMap3D(cv, grid, title, unit, clims, xRange, yRange){
-  const {ctx,w,h}=fitCanvas(cv);
+function drawFrame(ctx,x,y,w,h,xl,yl,xlab,ylab,xt,yt){
+  ctx.save();ctx.strokeStyle='#333';ctx.fillStyle='#111';ctx.lineWidth=1;ctx.font='10px sans-serif';
+  xt=xt||niceTicks(xl[0],xl[1],5); yt=yt||niceTicks(yl[0],yl[1],5);
+  ctx.textAlign='center';
+  for(const v of xt){const px=x+(v-xl[0])/(xl[1]-xl[0])*w;ctx.beginPath();ctx.moveTo(px,y+h);ctx.lineTo(px,y+h-4);ctx.stroke();ctx.fillText(fmtTick(v),px,y+h+13);}
+  ctx.textAlign='right';
+  for(const v of yt){const py=y+h-(v-yl[0])/(yl[1]-yl[0])*h;ctx.beginPath();ctx.moveTo(x,py);ctx.lineTo(x+4,py);ctx.stroke();ctx.fillText(fmtTick(v),x-5,py+3);}
+  ctx.strokeRect(x,y,w,h);ctx.fillStyle='#111';ctx.font='11px sans-serif';
+  if(xlab) axLabel(ctx,xlab,x+w/2,y+h+29);
+  if(ylab){ctx.save();ctx.translate(x-42,y+h/2);ctx.rotate(-Math.PI/2);axLabel(ctx,ylab,0,0);ctx.restore();}
+  ctx.restore();
+}
+function drawCbar(ctx,x,y,w,h,lo,hi){
   ctx.save();
-  ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);
-  const mL=48,mR=68,mT=26,mB=32;
-  ctx.fillStyle='#222';ctx.font='bold 10px sans-serif';ctx.textAlign='center';
-  ctx.fillText(title, w/2, 16);
-
-  const NG=grid.NG;
-  const [lo,hi]=clims; const span=hi-lo||1;
-  const x0 = xRange? xRange[0] : -1, x1= xRange? xRange[1]:1;
-  const y0 = yRange? yRange[0] : -1, y1= yRange? yRange[1]:1;
-  const zc = (lo+hi)/2;
-  const az = -37.5*Math.PI/180, el=30*Math.PI/180;
-  const ca=Math.cos(az), sa=Math.sin(az), ce=Math.cos(el), se=Math.sin(el);
-  const pScale = Math.min((w-mL-mR)/2.2, (h-mT-mB)/2.2);
-
-  function project(x,y,z){
-    const xr=(x-x0)/(x1-x0||1)*2-1;
-    const yr=(y-y0)/(y1-y0||1)*2-1;
-    const zr=(z-zc)/(span||1);
-    // Unit cube coords ~ [-1,1]
-    const X=ca*xr - sa*yr;
-    const Y=sa*xr + ca*yr;
-    const Z=zr*1.2;
-    // Rotate by elevation
-    const sx=X;
-    const sy=ce*Y - se*Z;
-    return [sx*pScale + (w+mL-mR)/2, (h-mT-mB)/2 - sy*pScale + mT*0.2];
-  }
-
-  // Precompute grid points
-  const step=Math.max(1,Math.round(NG/60)); // subsample for perf
-  const pts=[]; // {x,y,z,c}
-  for(let gy=0; gy<NG; gy+=step){
-    for(let gx=0; gx<NG; gx+=step){
-      const v=grid.Wg[gy*NG+gx];
-      if(!isFinite(v)){pts.push(null);continue;}
-      const x = x0 + (x1-x0)*(gx/(NG-1));
-      const y = y0 + (y1-y0)*(gy/(NG-1));
-      pts.push({x,y,z:v, gx:Math.floor(gx/step),gy:Math.floor(gy/step)});
-    }
-  }
-  const gcols=Math.ceil(NG/step);
-  // Draw quads back-to-front (painter's algorithm)
-  const quads=[];
-  for(let gy=0;gy<gcols-1;gy++){
-    for(let gx=0;gx<gcols-1;gx++){
-      const p00=pts[gy*gcols+gx], p10=pts[gy*gcols+gx+1];
-      const p01=pts[(gy+1)*gcols+gx], p11=pts[(gy+1)*gcols+gx+1];
-      if(!p00||!p10||!p01||!p11) continue;
-      const zavg=(p00.z+p10.z+p01.z+p11.z)/4;
-      quads.push({p00,p10,p01,p11,zavg});
-    }
-  }
-  quads.sort((a,b)=>b.zavg-a.zavg); // far first? adjust
-
-  // Actually painter: draw far (depth small in view) first. Depth = projected Y (higher on screen = farther)
-  // We'll sort by y-projection: farther = small depth on sorting. Simple approximation:
-  for(const q of quads){
-    const v=q.zavg;
-    const t=(v-lo)/span;
-    const [r,g,b]=turboRGB(t);
-    // shaded by simple lighting
-    const shade=0.85;
-    ctx.fillStyle=`rgb(${Math.round(r*shade)},${Math.round(g*shade)},${Math.round(b*shade)})`;
-    const P=(p)=>project(p.x,p.y,p.z);
-    const A=P(q.p00), B=P(q.p10), C=P(q.p11), D=P(q.p01);
-    ctx.beginPath();
-    ctx.moveTo(A[0],A[1]);ctx.lineTo(B[0],B[1]);ctx.lineTo(C[0],C[1]);ctx.lineTo(D[0],D[1]);
-    ctx.closePath();ctx.fill();
-  }
-
-  // Colorbar
-  const cbX=w-mR+10, cbW=14, cbY=mT, cbH=h-mT-mB;
-  for(let iy=0;iy<cbH;iy++){
-    const t=1-iy/(cbH-1);
-    const [r,g,b]=turboRGB(t);
-    ctx.fillStyle=`rgb(${r},${g},${b})`;
-    ctx.fillRect(cbX,cbY+iy,cbW,1);
-  }
-  ctx.strokeStyle='#333';ctx.strokeRect(cbX,cbY,cbW,cbH);
-  ctx.fillStyle='#222';ctx.font='9px sans-serif';ctx.textAlign='left';
-  for(let i=0;i<=4;i++){
-    const v=lo+(hi-lo)*i/4;
-    const py=cbY+cbH-(i/4)*(cbH-1);
-    ctx.fillText(v.toFixed(3), cbX+cbW+3, py+3);
-  }
+  for(let i=0;i<h;i++){const [r,g,b]=turboRGB(1-i/(h-1));ctx.fillStyle=`rgb(${r},${g},${b})`;ctx.fillRect(x,y+i,w,1);}
+  ctx.strokeStyle='#333';ctx.strokeRect(x,y,w,h);ctx.fillStyle='#111';ctx.font='10px sans-serif';ctx.textAlign='left';
+  for(const v of niceTicks(lo,hi,6)){const py=y+h-(v-lo)/((hi-lo)||1)*h;ctx.beginPath();ctx.moveTo(x+w,py);ctx.lineTo(x+w-3,py);ctx.stroke();ctx.fillText(fmtTick(v),x+w+4,py+3);}
   ctx.restore();
 }
+function drawTitle(ctx,lines,cx){ctx.save();ctx.fillStyle='#111';ctx.textAlign='center';lines.forEach((t,i)=>{ctx.font=(i?'11px':'bold 12px')+' sans-serif';ctx.fillText(t,cx,16+i*14);});ctx.restore();}
+function mapLayout(w,h,nl){const mT=14+14*nl+6,mL=56,mR=66,mB=44,s=Math.max(40,Math.min(w-mL-mR,h-mT-mB));return {s,x0:mL+(w-mL-mR-s)/2,y0:mT+(h-mT-mB-s)/2};}
 
-/** Scatter map colored by value (for lab data). */
-function drawScatterMap(cv,x,y,v,title,cmap,extras){
-  const {ctx,w,h}=fitCanvas(cv);
-  ctx.save();ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);
-  const mL=42,mR=64,mT=24,mB=30;
-  const pw=w-mL-mR, ph=h-mT-mB;
-  const N=x.length;
-  const [lo,hi]=colorLimits(v);
-  const span=hi-lo||1;
-  let xmin=Infinity,xmax=-Infinity,ymin=Infinity,ymax=-Infinity;
-  for(let i=0;i<N;i++){if(x[i]<xmin)xmin=x[i];if(x[i]>xmax)xmax=x[i];if(y[i]<ymin)ymin=y[i];if(y[i]>ymax)ymax=y[i];}
-  const xr=xmax-xmin||1, yr=ymax-ymin||1;
-  const sc=Math.min(pw/xr, ph/yr);
-  const xCenter=(xmin+xmax)/2, yCenter=(ymin+ymax)/2;
-
-  function px(xx){return mL+pw/2+(xx-xCenter)*sc;}
-  function py(yy){return mT+ph/2-(yy-yCenter)*sc;}
-
-  for(let i=0;i<N;i++){
-    const t=(v[i]-lo)/span;
-    const [r,g,b]=turboRGB(t);
-    ctx.fillStyle=`rgb(${r},${g},${b})`;
-    ctx.beginPath();ctx.arc(px(x[i]),py(y[i]),1.4,0,2*Math.PI);ctx.fill();
-  }
-
-  ctx.strokeStyle='#333';ctx.strokeRect(mL,mT,pw,ph);
-  ctx.fillStyle='#222';ctx.font='9px sans-serif';ctx.textAlign='center';
-  ctx.fillText('x (mm)', mL+pw/2, h-10);
-  ctx.save();ctx.translate(12,mT+ph/2);ctx.rotate(-Math.PI/2);ctx.fillText('y (mm)',0,0);ctx.restore();
-  ctx.font='bold 10px sans-serif';ctx.fillText(title, mL+pw/2, 14);
-
-  // Colorbar
-  const cbX=mL+pw+6, cbW=14, cbY=mT, cbH=ph;
-  for(let iy=0;iy<cbH;iy++){
-    const t=1-iy/(cbH-1);
-    const [r,g,b]=turboRGB(t);
-    ctx.fillStyle=`rgb(${r},${g},${b})`;
-    ctx.fillRect(cbX,cbY+iy,cbW,1);
-  }
-  ctx.strokeStyle='#333';ctx.strokeRect(cbX,cbY,cbW,cbH);
-  ctx.fillStyle='#222';ctx.font='8px sans-serif';ctx.textAlign='left';
-  for(let i=0;i<=4;i++){
-    const vv=lo+(hi-lo)*i/4;
-    const pyv=cbY+cbH-(i/4)*(cbH-1);
-    ctx.fillText(vv.toFixed(2), cbX+cbW+2, pyv+3);
-  }
-  ctx.restore();
+/** Square 2D map of a 201x201 grid, MATLAB-style axes (rho_x, rho_y) and colorbar. */
+function drawMap2D(cv,grid,title,unit,clims){
+  const {ctx,w,h}=fitCanvas(cv); ctx.save(); ctx.fillStyle='#fff'; ctx.fillRect(0,0,w,h);
+  const lines=String(title).split('\n'),L=mapLayout(w,h,lines.length),NG=grid.NG,[lo,hi]=clims,span=hi-lo||1;
+  const off=document.createElement('canvas'); off.width=off.height=NG; const octx=off.getContext('2d'),img=octx.createImageData(NG,NG);
+  for(let i=0;i<NG*NG;i++){const v=grid.Wg[i],o=i*4; if(!isFinite(v)){img.data[o+3]=0;continue;}
+    const [r,g,b]=turboRGB((v-lo)/span); img.data[o]=r;img.data[o+1]=g;img.data[o+2]=b;img.data[o+3]=255;}
+  octx.putImageData(img,0,0); ctx.imageSmoothingEnabled=false;
+  ctx.save(); ctx.translate(L.x0,L.y0); ctx.scale(L.s/NG,-L.s/NG); ctx.translate(0,-NG); ctx.drawImage(off,0,0); ctx.restore();
+  drawFrame(ctx,L.x0,L.y0,L.s,L.s,[-1,1],[-1,1],'ρx','ρy',[-1,-.5,0,.5,1],[-1,-.5,0,.5,1]);
+  drawCbar(ctx,L.x0+L.s+14,L.y0,14,L.s,lo,hi); drawTitle(ctx,lines,L.x0+L.s/2); ctx.restore();
 }
 
+const VIEW={th:Math.PI/4,el:35.264*Math.PI/180}; let FAST=false, raf=0;
+function drawMap3D(cv,grid,title,unit,clims){
+  const {ctx,w,h}=fitCanvas(cv); ctx.fillStyle='#fff'; ctx.fillRect(0,0,w,h);
+  ctx.fillStyle='#222'; ctx.font='bold 10px sans-serif'; ctx.textAlign='center'; ctx.fillText(title,w/2,16);
+  const NG=grid.NG,[lo,hi]=clims,span=hi-lo||1,step=FAST?8:2,mR=68;
+  const ct=Math.cos(VIEW.th),sn=Math.sin(VIEW.th),sE=Math.sin(VIEW.el),cE=Math.cos(VIEW.el);
+  const S=Math.min((w-mR)*.33,h*.3),cx=(w-mR)/2,cy=h*.58;
+  const P=(gx,gy)=>{const v=grid.Wg[gy*NG+gx]; if(!isFinite(v))return null;
+    const x=-1+2*gx/(NG-1),y=-1+2*gy/(NG-1); return {a:x*ct-y*sn,d:x*sn+y*ct,t:(v-lo)/span};};
+  const q=[];
+  for(let gy=0;gy+step<NG;gy+=step)for(let gx=0;gx+step<NG;gx+=step){
+    const p=[P(gx,gy),P(gx+step,gy),P(gx+step,gy+step),P(gx,gy+step)]; if(p.some(t=>!t))continue;
+    q.push({p,d:(p[0].d+p[2].d)/2,t:(p[0].t+p[1].t+p[2].t+p[3].t)/4});}
+  q.sort((a,b)=>b.d-a.d);
+  for(const o of q){const [r,g,b]=turboRGB(o.t); ctx.fillStyle=ctx.strokeStyle=`rgb(${r},${g},${b})`; ctx.lineWidth=.6;
+    ctx.beginPath(); o.p.forEach((t,k)=>{const X=cx+t.a*S,Y=cy-(t.d*sE+t.t*.9*cE)*S; k?ctx.lineTo(X,Y):ctx.moveTo(X,Y);});
+    ctx.closePath(); ctx.fill(); ctx.stroke();}
+  const cbX=w-mR+10,cbW=14,cbY=26,cbH=h-60;
+  for(let i=0;i<cbH;i++){const [r,g,b]=turboRGB(1-i/(cbH-1)); ctx.fillStyle=`rgb(${r},${g},${b})`; ctx.fillRect(cbX,cbY+i,cbW,1);}
+  ctx.strokeStyle='#333'; ctx.strokeRect(cbX,cbY,cbW,cbH); ctx.fillStyle='#222'; ctx.font='9px sans-serif'; ctx.textAlign='left';
+  for(let i=0;i<=4;i++) ctx.fillText((lo+span*i/4).toFixed(3),cbX+cbW+3,cbY+cbH-(i/4)*(cbH-1)+3);
+}
+['ax-input','ax-fit','ax-resid'].forEach(id=>{const c=document.getElementById(id); c.style.touchAction='none'; c.style.cursor='grab'; let d=null;
+  c.addEventListener('pointerdown',e=>{if(document.getElementById('view-switch').value!=='3D'||!maps.in)return; d={x:e.clientX,y:e.clientY}; c.setPointerCapture(e.pointerId);});
+  c.addEventListener('pointermove',e=>{if(!d)return; VIEW.th+=(e.clientX-d.x)*.012; VIEW.el=Math.min(1.5,Math.max(.1,VIEW.el+(e.clientY-d.y)*.008));
+    d={x:e.clientX,y:e.clientY}; FAST=true; if(!raf)raf=requestAnimationFrame(()=>{raf=0;drawMaps();});});
+  const end=()=>{if(!d)return; d=null; FAST=false; drawMaps();};
+  c.addEventListener('pointerup',end); c.addEventListener('pointercancel',end);
+  c.addEventListener('dblclick',()=>{VIEW.th=Math.PI/4;VIEW.el=35.264*Math.PI/180;drawMaps();});});
+
+function scatterPlot(cv,x,y,v,lines){
+  const {ctx,w,h}=fitCanvas(cv); ctx.save(); ctx.fillStyle='#fff'; ctx.fillRect(0,0,w,h);
+  const L=mapLayout(w,h,lines.length),N=x.length; if(!N){ctx.restore();return;}
+  const [lo,hi]=colorLimits(v); let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
+  for(let i=0;i<N;i++){if(x[i]<x0)x0=x[i];if(x[i]>x1)x1=x[i];if(y[i]<y0)y0=y[i];if(y[i]>y1)y1=y[i];}
+  const rg=Math.max(x1-x0,y1-y0,1e-9)*1.04,xc=(x0+x1)/2,yc=(y0+y1)/2,xl=[xc-rg/2,xc+rg/2],yl=[yc-rg/2,yc+rg/2],sc=L.s/rg,d=Math.max(2,Math.min(3,L.s/Math.sqrt(N)*1.3));
+  // Fill the gaps between scan lines by interpolating onto a grid (same as the wavefront maps), then draw it as an image.
+  const hf=rg/2,xn=new Array(N),yn=new Array(N); for(let i=0;i<N;i++){xn[i]=(x[i]-xc)/hf;yn[i]=(y[i]-yc)/hf;}
+  const G=gridForDisplay(xn,yn,v),NG=G.NG,off=document.createElement('canvas'); off.width=off.height=NG;
+  const octx=off.getContext('2d'),img=octx.createImageData(NG,NG),spn=hi-lo||1;
+  for(let i=0;i<NG*NG;i++){const q=G.Wg[i],o=i*4; if(!isFinite(q)){img.data[o+3]=0;continue;}const [r,g,b]=turboRGB((q-lo)/spn);img.data[o]=r;img.data[o+1]=g;img.data[o+2]=b;img.data[o+3]=255;}
+  octx.putImageData(img,0,0); ctx.imageSmoothingEnabled=false;
+  ctx.save(); ctx.translate(L.x0,L.y0); ctx.scale(L.s/NG,-L.s/NG); ctx.translate(0,-NG); ctx.drawImage(off,0,0); ctx.restore();
+  drawFrame(ctx,L.x0,L.y0,L.s,L.s,xl,yl,'x (mm)','y (mm)'); drawCbar(ctx,L.x0+L.s+14,L.y0,14,L.s,lo,hi); drawTitle(ctx,lines,L.x0+L.s/2); ctx.restore();
+}
+function drawScatterMap(cv,x,y,v,title){scatterPlot(cv,x,y,v,[title]);}
 function drawMaskedErrorMap(cv,x,y,err,maskRadius){
-  const {ctx,w,h}=fitCanvas(cv);
-  ctx.save();ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);
-  const mL=42,mR=64,mT=24,mB=30;
-  const pw=w-mL-mR, ph=h-mT-mB;
-  const N=x.length;
-  const m=[];
-  let kept=0;
-  for(let i=0;i<N;i++) if(Math.hypot(x[i],y[i])<=maskRadius){m.push(i);kept++;}
-  if(!m.length){ctx.restore();return;}
-  const vals=m.map(i=>err[i]);
-  const [lo,hi]=colorLimits(vals);
-  const span=hi-lo||1;
-  let xmin=Infinity,xmax=-Infinity,ymin=Infinity,ymax=-Infinity;
-  for(const i of m){if(x[i]<xmin)xmin=x[i];if(x[i]>xmax)xmax=x[i];if(y[i]<ymin)ymin=y[i];if(y[i]>ymax)ymax=y[i];}
-  const xr=xmax-xmin||maskRadius*2||1, yr=ymax-ymin||maskRadius*2||1;
-  const sc=Math.min(pw/xr, ph/yr);
-  const xCenter=(xmin+xmax)/2, yCenter=(ymin+ymax)/2;
-  function px(xx){return mL+pw/2+(xx-xCenter)*sc;}
-  function py(yy){return mT+ph/2-(yy-yCenter)*sc;}
-  for(const i of m){
-    const t=(err[i]-lo)/span;
-    const [r,g,b]=turboRGB(t);
-    ctx.fillStyle=`rgb(${r},${g},${b})`;
-    ctx.beginPath();ctx.arc(px(x[i]),py(y[i]),1.6,0,2*Math.PI);ctx.fill();
-  }
-  ctx.strokeStyle='#333';ctx.strokeRect(mL,mT,pw,ph);
-  ctx.fillStyle='#222';ctx.font='9px sans-serif';ctx.textAlign='center';
-  ctx.fillText('x (mm)', mL+pw/2, h-10);
-  ctx.save();ctx.translate(12,mT+ph/2);ctx.rotate(-Math.PI/2);ctx.fillText('y (mm)',0,0);ctx.restore();
-  ctx.font='bold 10px sans-serif';
-  ctx.fillText(`Masked form error (${kept} pts, ${maskRadius.toFixed(2)} mm)`, mL+pw/2, 14);
-  const cbX=mL+pw+6, cbW=14, cbY=mT, cbH=ph;
-  for(let iy=0;iy<cbH;iy++){
-    const t=1-iy/(cbH-1);
-    const [r,g,b]=turboRGB(t);
-    ctx.fillStyle=`rgb(${r},${g},${b})`;
-    ctx.fillRect(cbX,cbY+iy,cbW,1);
-  }
-  ctx.strokeStyle='#333';ctx.strokeRect(cbX,cbY,cbW,cbH);
-  ctx.fillStyle='#222';ctx.font='8px sans-serif';ctx.textAlign='left';
-  for(let i=0;i<=4;i++){
-    const vv=lo+(hi-lo)*i/4;
-    const pyv=cbY+cbH-(i/4)*(cbH-1);
-    ctx.fillText(vv.toFixed(2), cbX+cbW+2, pyv+3);
-  }
-  ctx.restore();
+  const xs=[],ys=[],vs=[]; for(let i=0;i<x.length;i++) if(Math.hypot(x[i],y[i])<=maskRadius){xs.push(x[i]);ys.push(y[i]);vs.push(err[i]);}
+  scatterPlot(cv,xs,ys,vs,[`Masked form error (${xs.length} pts, ${maskRadius.toFixed(2)} mm)`]);
 }
 
 function GroupEdges(nterms){
@@ -1376,7 +1198,8 @@ function drawCoeffBars(cv, coeffs, nterms, unit, title){
 
   // X labels
   ctx.fillStyle='#111';ctx.font='7px sans-serif';
-  for(let k=0;k<nterms;k++) ctx.fillText('Z'+k, xterm(k), mT+ph+12);
+  if(barW<20){for(let k=0;k<nterms;k++){ctx.save();ctx.translate(xterm(k)+3,mT+ph+6);ctx.rotate(-Math.PI/2);ctx.textAlign='right';ctx.font='8px sans-serif';ctx.fillText('Z'+k,0,0);ctx.restore();}}
+  else {ctx.font='9px sans-serif';for(let k=0;k<nterms;k++) ctx.fillText('Z'+k, xterm(k), mT+ph+13);}
 
   // Y labels
   ctx.fillStyle='#111';ctx.font='9px sans-serif';ctx.textAlign='right';
@@ -1395,104 +1218,31 @@ function drawCoeffBars(cv, coeffs, nterms, unit, title){
   ctx.restore();
 }
 
-function drawErrorVsRadius(cv, r, err, mask, det, title){
-  const {ctx,w,h}=fitCanvas(cv);
-  ctx.save();ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);
-  const mL=60,mR=20,mT=28,mB=38;
-  const pw=w-mL-mR, ph=h-mT-mB;
-  const N=r.length;
-  let xmin=0,xmax=0,ymin=Infinity,ymax=-Infinity;
-  for(let i=0;i<N;i++){
-    if(r[i]>xmax)xmax=r[i];
-    if(err[i]<ymin)ymin=err[i];if(err[i]>ymax)ymax=err[i];
-  }
-  if(xmax<=0) xmax=1;
-  const yspan=ymax-ymin||1;
-  const yl=[ymin-0.05*yspan, ymax+0.05*yspan];
-  function px(xx){return mL+(xx-0)/(xmax)*pw;}
-  function py(yy){return mT+(yl[1]-yy)/(yl[1]-yl[0])*ph;}
-
-  // Shade masked region
-  const shadeX=px(mask);
-  ctx.fillStyle='rgba(255,204,204,0.6)';
-  ctx.fillRect(shadeX, mT, mL+pw-shadeX, ph);
-
-  // Points
-  ctx.fillStyle='#2973cc';
-  for(let i=0;i<N;i++){
-    ctx.beginPath();ctx.arc(px(r[i]),py(err[i]),1.3,0,2*Math.PI);ctx.fill();
-  }
-  // Mask line (red)
-  ctx.strokeStyle='#cc2626';ctx.lineWidth=2;
-  ctx.beginPath();ctx.moveTo(shadeX,mT);ctx.lineTo(shadeX,mT+ph);ctx.stroke();
-  // Detected (green dotted)
-  if(isFinite(det)){
-    ctx.strokeStyle='#1c9c66';ctx.setLineDash([5,4]);ctx.lineWidth=2;
-    const dx=px(det);
-    ctx.beginPath();ctx.moveTo(dx,mT);ctx.lineTo(dx,mT+ph);ctx.stroke();
-    ctx.setLineDash([]);
-  }
-  // Axes
-  ctx.strokeStyle='#333';ctx.strokeRect(mL,mT,pw,ph);
-  ctx.fillStyle='#111';ctx.font='9px sans-serif';ctx.textAlign='center';
-  ctx.fillText('Radius (mm)',mL+pw/2,h-10);
-  ctx.save();ctx.translate(14,mT+ph/2);ctx.rotate(-Math.PI/2);
-  ctx.fillText('Form error (µm)',0,0);ctx.restore();
-  ctx.font='bold 10px sans-serif';ctx.fillText(title||'Form error vs. radius',mL+pw/2,16);
-  // Y ticks
-  ctx.textAlign='right';ctx.font='9px';
-  for(let i=0;i<=4;i++){
-    const v=yl[0]+(yl[1]-yl[0])*i/4;
-    ctx.fillText(v.toFixed(1), mL-4, py(v)+3);
-  }
-  ctx.restore();
+function drawErrorVsRadius(cv,r,err,mask,det,title){
+  const {ctx,w,h}=fitCanvas(cv); ctx.save(); ctx.fillStyle='#fff'; ctx.fillRect(0,0,w,h);
+  const mL=60,mR=20,mT=28,mB=46,pw=w-mL-mR,ph=h-mT-mB,N=r.length;
+  let xmax=0,ymin=Infinity,ymax=-Infinity;
+  for(let i=0;i<N;i++){if(r[i]>xmax)xmax=r[i];if(err[i]<ymin)ymin=err[i];if(err[i]>ymax)ymax=err[i];}
+  if(xmax<=0)xmax=1; const ys=ymax-ymin||1,yl=[ymin-.05*ys,ymax+.05*ys],px=v=>mL+v/xmax*pw,py=v=>mT+(yl[1]-v)/(yl[1]-yl[0])*ph;
+  const mx=Math.min(px(mask),mL+pw); ctx.fillStyle='rgba(255,204,204,.6)'; ctx.fillRect(mx,mT,mL+pw-mx,ph);
+  ctx.fillStyle='#2973cc'; for(let i=0;i<N;i++) ctx.fillRect(px(r[i])-1,py(err[i])-1,2,2);
+  ctx.strokeStyle='#cc2626'; ctx.lineWidth=2.5; ctx.beginPath(); ctx.moveTo(mx,mT); ctx.lineTo(mx,mT+ph); ctx.stroke();
+  if(isFinite(det)){ctx.strokeStyle='#1c9c66';ctx.setLineDash([5,4]);ctx.lineWidth=2;const dx=Math.min(px(det),mL+pw);ctx.beginPath();ctx.moveTo(dx,mT);ctx.lineTo(dx,mT+ph);ctx.stroke();ctx.setLineDash([]);}
+  ctx.lineWidth=1; drawFrame(ctx,mL,mT,pw,ph,[0,xmax],yl,'Radius (mm)','Form error (µm)');
+  drawTitle(ctx,[title||'Form error vs. radius'],mL+pw/2); ctx.restore();
 }
 
-function drawFitMM(cv, grid, R, titles){
-  const {ctx,w,h}=fitCanvas(cv);
-  ctx.save();ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);
-  const mL=42,mR=64,mT=28,mB=30;
-  const pw=w-mL-mR, ph=h-mT-mB;
-  const NG=grid.NG;
-  const off=document.createElement('canvas'); off.width=NG; off.height=NG;
-  const octx=off.getContext('2d'); const img=octx.createImageData(NG,NG);
-  let lo=Infinity,hi=-Infinity;
-  for(let i=0;i<NG*NG;i++){const v=grid.Wg[i];if(isFinite(v)){if(v<lo)lo=v;if(v>hi)hi=v;}}
-  if(lo===Infinity){lo=0;hi=1;}
-  const span=hi-lo||1;
-  for(let i=0;i<NG*NG;i++){
-    const v=grid.Wg[i]; const off4=i*4;
-    if(!isFinite(v)){img.data[off4+3]=0;continue;}
-    const [r,g,b]=turboRGB((v-lo)/span);
-    img.data[off4]=r;img.data[off4+1]=g;img.data[off4+2]=b;img.data[off4+3]=255;
-  }
-  octx.putImageData(img,0,0);
-  ctx.imageSmoothingEnabled=false;
-  ctx.save();
-  ctx.translate(mL,mT);
-  ctx.scale(pw/NG, -ph/NG);
-  ctx.translate(0,-NG);
-  ctx.drawImage(off,0,0);
-  ctx.restore();
-
-  ctx.strokeStyle='#333';ctx.strokeRect(mL,mT,pw,ph);
-  ctx.fillStyle='#111';ctx.font='9px sans-serif';ctx.textAlign='center';
-  ctx.fillText('x (mm)', mL+pw/2, h-10);
-  ctx.save();ctx.translate(12,mT+ph/2);ctx.rotate(-Math.PI/2);ctx.fillText('y (mm)',0,0);ctx.restore();
-  ctx.font='bold 9px sans-serif';
-  if(titles) ctx.fillText(titles[0], w/2, 14);
-  if(titles&&titles[1]){ctx.font='9px sans-serif';ctx.fillText(titles[1], w/2, 24);}
-
-  // Colorbar
-  const cbX=mL+pw+6, cbW=14, cbY=mT, cbH=ph;
-  for(let iy=0;iy<cbH;iy++){
-    const t=1-iy/(cbH-1);
-    const [r,g,b]=turboRGB(t);
-    ctx.fillStyle=`rgb(${r},${g},${b})`;
-    ctx.fillRect(cbX,cbY+iy,cbW,1);
-  }
-  ctx.strokeStyle='#333';ctx.strokeRect(cbX,cbY,cbW,cbH);
-  ctx.restore();
+function drawFitMM(cv,grid,R,titles){
+  const {ctx,w,h}=fitCanvas(cv); ctx.save(); ctx.fillStyle='#fff'; ctx.fillRect(0,0,w,h);
+  const lines=(titles||['']).filter(Boolean),L=mapLayout(w,h,lines.length),NG=grid.NG;
+  let lo=Infinity,hi=-Infinity; for(let i=0;i<NG*NG;i++){const v=grid.Wg[i];if(isFinite(v)){if(v<lo)lo=v;if(v>hi)hi=v;}}
+  if(lo===Infinity){lo=0;hi=1;} const span=hi-lo||1;
+  const off=document.createElement('canvas'); off.width=off.height=NG; const octx=off.getContext('2d'),img=octx.createImageData(NG,NG);
+  for(let i=0;i<NG*NG;i++){const v=grid.Wg[i],o=i*4; if(!isFinite(v)){img.data[o+3]=0;continue;}
+    const [r,g,b]=turboRGB((v-lo)/span); img.data[o]=r;img.data[o+1]=g;img.data[o+2]=b;img.data[o+3]=255;}
+  octx.putImageData(img,0,0); ctx.imageSmoothingEnabled=false;
+  ctx.save(); ctx.translate(L.x0,L.y0); ctx.scale(L.s/NG,-L.s/NG); ctx.translate(0,-NG); ctx.drawImage(off,0,0); ctx.restore();
+  drawFrame(ctx,L.x0,L.y0,L.s,L.s,[-R,R],[-R,R],'x (mm)','y (mm)'); drawCbar(ctx,L.x0+L.s+14,L.y0,14,L.s,lo,hi); drawTitle(ctx,lines,L.x0+L.s/2); ctx.restore();
 }
 
 /* ==========================================================================
@@ -1627,9 +1377,9 @@ function drawMaps(){
     return;
   }
   const allVals=Array.from(maps.in.Wg).filter(isFinite).concat(Array.from(maps.fit.Wg).filter(isFinite));
-  const lims=colorLimits(allVals);
+  const lims=isLab?robustLimits(allVals,0.005):colorLimits(allVals);
   const residVals=Array.from(maps.resid.Wg).filter(isFinite);
-  let rmax=0; for(const v of residVals) rmax=Math.max(rmax,Math.abs(v));
+  let rmax=isLab?robustAbs(residVals,0.995):residVals.reduce((m,v)=>Math.max(m,Math.abs(v)),0);
   rmax=Math.max(rmax,1e-3);
   const residLims=[-rmax, rmax];
   const rstats=maps.residStats||[0,0];
@@ -1641,7 +1391,7 @@ function drawMaps(){
   draw1(cvI, maps.in, 'Input ('+unit+')', lims);
   draw1(cvF, maps.fit, 'Zernike Fit ('+unit+')', lims);
   // Residual title with P-V/RMS
-  const rtitle = `Residual (${unit})  P-V ${rstats[0].toFixed(3)} RMS ${rstats[1].toFixed(3)}`;
+  const rtitle = `Residual (${unit})\nP-V ${rstats[0].toPrecision(3)}   RMS ${rstats[1].toPrecision(3)}`;
   draw1(cvR, maps.resid, rtitle, residLims);
 }
 
@@ -1658,7 +1408,7 @@ async function fitCallback(){
     const fitRes=AnalyzeFit(xn,yn,w,isLab,removePTT,NTERMS);
     setProgress(0.4);
 
-    maps.in=gridForDisplay(xn,yn,w);
+    maps.in=gridForDisplay(xn,yn,fitRes.win);
     maps.unit=UnitName();
     // Fit map on display grid (only inside unit circle)
     const NG=201;
@@ -1782,7 +1532,7 @@ function drawLabTab(){
 function drawLabFit(){
   if(!isLab||!result) return;
   drawCoeffBars($('#lab-coef'), result.coeffs, NTERMS, UnitName(), 'Raw coefficients (before removing piston/tip/tilt)');
-  drawFitMM($('#lab-fit'), result.maps, parseFloat($('#mask-field').value),
+  drawFitMM($('#lab-fit'), result.maps.fit, parseFloat($('#mask-field').value),
     ['Fitted form error, piston/tip/tilt removed',
      `P-V ${result.stats.PV_fit.toFixed(3)}   RMS ${result.stats.RMS_fit.toFixed(3)} ${UnitName()}`]);
   $('#lab-answer').textContent=(result.labAnswers||[]).join('\n');
@@ -1841,7 +1591,9 @@ async function applyLab(){
   if($('#bevel-cap').checked && parseFloat($('#partrad-field').value)>0){
     cap=parseFloat($('#partrad-field').value)-parseFloat($('#bevel-field').value);
   }
-  const {Rdet,Rraw,resFit}=DetectRolloffRadius(labRaw.x,labRaw.y,err_um,cap);
+  const key=[labFile,R,K,A8,cap].join('|');
+  if(!applyLab.cache||applyLab.cache.key!==key) applyLab.cache={key,val:DetectRolloffRadius(labRaw.x,labRaw.y,err_um,cap)};
+  const {Rdet,Rraw,resFit}=applyLab.cache.val;
   labDet={R:Rdet, Rraw, res:resFit};
 
   const autoOn=$('#auto-rolloff').checked;
@@ -1980,7 +1732,7 @@ function applySimulator(preset){
     }
   }
   Xd=new Float64Array(xArr); Yd=new Float64Array(yArr);
-  const values=used.map((u,i)=>mag*0 || mags[i]*(u?1:0));
+  const values=used.map((u,i)=>u?mags[i]:0);
 
   if(isSeidel()){
     Wd=SeidelWavefront(values, parseFloat($('#h-field').value), Xd, Yd);
@@ -2030,7 +1782,7 @@ function Randn(seed){
   let s=seed;
   function next(){
     // simple LCG then Box-Muller
-    s=(s*1103515245+12345) & 0x7fffffff;
+    s=(Math.imul(s,1103515245)+12345)&0x7fffffff;
     return s/0x7fffffff;
   }
   return function(){
@@ -2062,7 +1814,7 @@ oTabBtns.forEach(b=>{
     b.classList.add('active');
     document.querySelectorAll('#output-panel .ocontent').forEach(c=>c.classList.remove('active'));
     const id=b.dataset.otab;
-    if(id==='maps') $('#maps-content').classList.add('active');
+    if(id==='maps'){ $('#maps-content').classList.add('active'); drawMaps(); }
     else if(id==='cliff'){ $('#cliff-content').classList.add('active'); redrawCliff(); }
     else if(id==='lab'){ $('#lab-content').classList.add('active'); drawLabTab(); drawLabFit(); }
   });
@@ -2741,6 +2493,8 @@ window.addEventListener('resize',()=>{
   clearTimeout(resizeTimer);
   resizeTimer=setTimeout(()=>{
     if(maps.in) drawMaps();
+    if(labRaw&&document.querySelector('#cliff-content').classList.contains('active')) redrawCliff();
+    if(isLab&&document.querySelector('#lab-content').classList.contains('active')){drawLabTab();drawLabFit();}
     if(result && isLab) drawLabFit();
     drawCoeffBars($('#bar-chart'), result?result.used:null, NTERMS, UnitName(), 'Zernike coefficients');
   },150);
