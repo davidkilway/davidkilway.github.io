@@ -1,2160 +1,2752 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="application-name" content="WaveLab">
-<meta name="description" content="WaveLab: wavefront analysis and Zernike fitting tool.">
-<title>WaveLab — Wavefront Analysis &amp; Zernike Fitting</title>
+<meta charset="utf-8">
+<title>Zernike Fitter v11 -- Wyant Z0-Z35</title>
 <style>
-:root{--bg:#F5F4F0;--ink:#17191d;--line:#b8c0ca;--navy:#172b52;--green:#147a54;--blue:#1769c2;color-scheme:light}
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--ink);font:14px/1.45 Arial,"Segoe UI",sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.spectrum{height:5px;position:fixed;top:0;left:0;right:0;z-index:100;background:linear-gradient(90deg,#7B4BA8 0%,#4169B8 18%,#2E9ECC 34%,#3BAF72 50%,#C8C030 66%,#E08030 82%,#C04040 100%)}
-nav{position:fixed;top:5px;left:0;right:0;z-index:99;background:var(--bg);border-bottom:1px solid var(--ink);padding:0 24px;height:52px;display:flex;align-items:center;justify-content:space-between;font-family:Georgia,serif}
-nav a{color:var(--ink);text-decoration:none;font-size:14px}
-nav ul{display:flex;gap:28px;list-style:none}
-nav a.active{border-bottom:1px solid var(--ink)}
-.app{display:grid;grid-template-columns:400px 1fr;gap:12px;padding:70px 12px 20px;align-items:start}
-.panel{background:#fff;border:1px solid var(--line);padding:10px}
-.panel>h2{font-size:15px;margin:-10px -10px 8px;padding:6px 10px;border-bottom:1px solid var(--line)}
-.tabs{display:flex;border-bottom:1px solid var(--line);margin-bottom:8px}
-.tabs button{border:1px solid var(--line);border-bottom:0;background:#e5eaf1;color:#173b68;padding:5px 14px;cursor:pointer;font:inherit;font-weight:600}
-.tabs button:hover{background:#d5e5f8;color:#123f79}
-.tabs button.on{background:#1769c2;color:#fff;border-color:#1769c2;font-weight:700}
-.pane{display:none}.pane.on{display:block}
-button,select,input{font:inherit;color:var(--ink)}
-.btn{border:1px solid #aab5c3;background:#f1f3f6;color:#172b52;padding:6px 10px;cursor:pointer}
-.big{width:100%;color:#fff!important;border:0;padding:11px;font-weight:bold;font-size:15px;cursor:pointer;margin:4px 0}
-.big:disabled{opacity:.5;cursor:default}
-.blue{background:var(--blue)}.grn{background:var(--green)}
-.hint{color:#454b54;font-size:12px;margin:8px 0}
-.frow{display:flex;align-items:center;justify-content:space-between;margin:6px 0;gap:6px}
-.frow select,.frow input[type=text]{width:220px;padding:5px}
-.frow input,.frow select,.lg input,.lg select,#rTitle,#rMem{color:#17191d;background:#fff;border:1px solid #8994a3;border-radius:3px}
-#status{white-space:pre-line;background:#eef1f5;text-align:center;padding:16px 8px;margin:8px 0;font-size:13px;min-height:56px;border:1px solid #c2cad4}
-#status.ok{background:#e1f2e8;color:#145b38}
-#status.err{background:#fbe5e5;color:#8c2020}
-.zt{max-height:300px;overflow:auto;border:1px solid var(--line)}
-table{border-collapse:collapse;width:100%;font-size:13px;color:#17191d;background:#fff}
-th,td{border:1px solid var(--line);padding:3px 7px;text-align:left}
-th{background:#e9eef5;position:sticky;top:0;color:#172b52}
-td.r,th.r{text-align:right}
-.zt input[type=number]{width:70px;border:0;text-align:right;background:#fff;color:#17191d}
-tr.sel{background:#dfe9f7}tr.dim{opacity:.72}tr.hl td{font-weight:bold}
-.maps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:start}
-.maps canvas{display:block;width:100%;height:auto;touch-action:none;cursor:grab;border:1px solid var(--line)}
-.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
-.card{border:1px solid var(--line);text-align:center;padding:10px 4px;color:#303741}
-.card small{display:block;color:#454b54;font-size:11px}
-.card b{font-size:20px}
-.lower{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.lower canvas{width:100%;height:auto;border:1px solid var(--line)}
-.tbl{border:1px solid var(--line);overflow-x:auto}
-#report{display:none;zoom:.78}
-.app.rep #outp{display:none}
-.app.rep #report{display:block}
-.page{width:816px;min-height:1056px;height:1056px;background:#fff;margin:0 auto 14px;position:relative;overflow:hidden;box-shadow:0 0 0 1px var(--line);break-after:page;page-break-after:always}
-.ph{min-height:82px;background:var(--navy);color:#fff;font-size:27px;font-weight:bold;padding:21px 40px;border-bottom:7px solid var(--green);overflow-wrap:anywhere}
-.pf{position:absolute;left:40px;right:40px;bottom:16px;border-top:1px solid #ddd;padding-top:7px;display:flex;justify-content:space-between;color:#505761;font-size:12px}
-.pb{padding:10px 40px 42px;overflow:visible}
-.pb table{width:100%;border-collapse:collapse;table-layout:fixed}
-.pb table td,.pb table th{padding:4px 7px;line-height:1.25;overflow-wrap:anywhere}
-.pb table th{background:var(--navy);color:#fff;text-align:left}
-.pb table td{border-color:#d6dce5}
-.pb table tr:nth-child(even) td{background:#eef2f8}
-.pb h3{color:var(--navy);font-size:20px;border-bottom:1px solid #cbd2dc;margin:15px 0 10px;padding-bottom:4px;break-after:avoid;page-break-after:avoid}
-.kv{display:grid;grid-template-columns:220px minmax(0,1fr);font-size:15px;line-height:1.65}
-.kv span{color:#454b54;padding-left:8px}
-.kv b{color:#111;overflow-wrap:anywhere;min-width:0}
-.rc{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
-.rc div{background:#f2f4f8;padding:8px 12px;border-left:6px solid var(--blue);color:#454b54;min-width:0;font-size:13px}
-.rc b{display:block;font-size:23px;overflow-wrap:anywhere}
-pre{font:12px/1.55 "Courier New",monospace;margin-top:6px;white-space:pre-wrap;overflow-wrap:anywhere}
-.mg{display:grid;grid-template-columns:1fr 1fr;text-align:center;gap:4px 12px;align-items:center;margin:8px 0}
-.mg canvas{display:block;width:100%;height:auto;max-height:285px;object-fit:contain}
-.mg h4{color:var(--navy);margin:4px 0 0;font-size:15px}
-.lg{display:grid;grid-template-columns:150px 1fr;gap:5px 8px;align-items:center;margin:10px 0;font-size:13px}
-.lg input[type=number]{width:100%;padding:4px;text-align:right}
-.lg input:disabled{background:#eee}
-#radc{width:100%;border:1px solid var(--line)}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f0b429;outline-offset:2px}
-input::placeholder{color:#606975;opacity:1}
-.ph,.ph *{color:#fff}
-@media(max-width:900px){
- .app{grid-template-columns:1fr}
- .lower{grid-template-columns:1fr}
- .cards{grid-template-columns:repeat(2,1fr)}
- .maps{grid-template-columns:1fr}
- .page{max-width:100%;height:auto;min-height:1056px}
- .pb{overflow:visible}
+:root{
+  --blue:#2973cc; --green:#1c9c66; --orange:#d97217; --purple:#8047b8;
+  --gray:#737373; --navy:#17295c;
+  --bg:#f5f7fa; --card:#ffffff; --line:#d9dde3;
 }
-@media(max-width:600px){
- nav{padding:0 10px}
- nav ul{gap:10px}
- nav a{font-size:12px}
- .tabs button{padding:8px 7px;font-size:12px}
- .frow select,.frow input[type=text]{max-width:60%}
-}
-@media print{
- @page{size:letter portrait;margin:0}
- html,body{width:8.5in;margin:0!important;padding:0!important;background:#fff}
- body{print-color-adjust:exact;-webkit-print-color-adjust:exact}
- .app>aside,#outp,nav,.spectrum{display:none!important}
- .app{display:block!important;padding:0!important;margin:0!important}
- #report{display:block!important;zoom:1!important;width:8.5in;margin:0;padding:0}
- .page{width:8.5in;height:11in;min-height:11in;margin:0;box-shadow:none;overflow:hidden;break-after:page;page-break-after:always}
- .page:last-child{break-after:auto;page-break-after:auto}
- .ph,.pf,.pb{print-color-adjust:exact;-webkit-print-color-adjust:exact}
- .pb h3,.rc,.kv,.mg,canvas,table{break-inside:avoid;page-break-inside:avoid}
-}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;font-family:Segoe UI,Arial,sans-serif;background:var(--bg);color:#111;font-size:13px;}
+#app{display:grid;grid-template-columns:395px 1fr;gap:12px;padding:12px;min-height:100vh;}
+.panel{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px;display:flex;flex-direction:column;min-height:0;overflow:auto;}
+.panel h2{margin:0 0 10px;font-size:15px;}
+.row{display:flex;align-items:center;gap:8px;margin:4px 0;}
+.row label{min-width:90px;font-size:12px;}
+input,select,button,textarea{font-family:inherit;font-size:12px;}
+button{cursor:pointer;border:1px solid #c7cbd1;background:#f7f8fa;border-radius:4px;padding:4px 8px;}
+button:hover{background:#eef1f5;}
+button.primary{background:var(--green);color:#fff;border:none;font-weight:bold;}
+button.primary:hover{background:#178a58;}
+button.blue{background:var(--blue);color:#fff;border:none;font-weight:bold;}
+button.blue:hover{background:#1f63b8;}
+button.purple{background:var(--purple);color:#fff;border:none;font-weight:bold;}
+button.purple:hover{background:#6f3ba3;}
+button.danger{color:#681919;border-color:#e0b0b0;}
+button.danger:hover{background:#f8e0e0;}
+#status{background:#efefef;border-radius:4px;padding:8px;text-align:center;white-space:pre-wrap;min-height:60px;font-size:11px;}
+#status.ok{background:#dbf2df;color:#1a7333;}
+#status.error{background:#f9dede;color:#a51a1a;}
+#status.info{background:#deebfb;color:#1a4e8c;}
+#progress{height:10px;background:#e6e6e6;border-radius:3px;overflow:hidden;margin:4px 0;}
+#progress>div{height:100%;background:var(--green);width:0%;transition:width .15s;}
+.tabrow{display:flex;border-bottom:1px solid var(--line);margin-top:8px;}
+.tabrow>button{flex:1;border:none;background:none;padding:6px 4px;font-size:11px;border-bottom:2px solid transparent;color:#333;}
+.tabrow>button.active{border-bottom-color:var(--blue);color:var(--blue);font-weight:bold;}
+.tabcontent{padding-top:8px;display:none;} .tabcontent.active{display:block;}
+.hint{font-size:11px;color:var(--gray);white-space:pre-line;line-height:1.4;}
+#output-panel{display:flex;flex-direction:column;overflow:hidden;}
+.otabrow{display:flex;border-bottom:1px solid var(--line);}
+.otabrow>button{flex:0 0 auto;border:none;background:none;padding:6px 12px;font-size:12px;border-bottom:2px solid transparent;color:#333;}
+.otabrow>button.active{border-bottom-color:var(--blue);color:var(--blue);font-weight:bold;}
+.ocontent{display:none;padding-top:6px;} .ocontent.active{display:block;}
+.maprow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;height:300px;}
+.maprow canvas{width:100%;height:100%;border:1px solid var(--line);background:#fff;}
+.cliff-body{display:grid;grid-template-columns:1.4fr 1fr;gap:6px;height:290px;}
+#cliff-plot,#cliff-map{width:100%;height:100%;border:1px solid var(--line);background:#fff;}
+.cliff-controls{display:grid;grid-template-columns:125px 90px 1fr 150px 230px;gap:6px;align-items:center;margin-bottom:6px;}
+.lab-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;}
+.lab-cell{height:200px;background:#fff;border:1px solid var(--line);}
+#lab-answer{background:#f8f5e8;border:1px solid #d4c98e;border-radius:4px;padding:6px;font-size:11px;white-space:pre-wrap;line-height:1.35;margin-top:6px;}
+#cliff-info{font-size:11px;color:#4d4d4d;margin-top:6px;line-height:1.3;}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px;}
+.card{background:#fff;border:1px solid var(--line);border-radius:4px;padding:6px;text-align:center;}
+.card .cap{font-size:9px;color:#737373;text-transform:uppercase;}
+.card .val{font-size:16px;font-weight:bold;}
+#dominant{font-size:11px;font-weight:bold;color:#404040;margin-top:6px;}
+#coeff-wrap{display:grid;grid-template-columns:470px 1fr;gap:6px;margin-top:6px;}
+#coeff-table{width:100%;border-collapse:collapse;font-size:11px;max-height:220px;overflow-y:auto;display:block;}
+#coeff-table thead{position:sticky;top:0;background:#f7f8fa;}
+#coeff-table th,#coeff-table td{border:1px solid var(--line);padding:2px 4px;text-align:left;}
+#bar-chart{width:100%;height:250px;border:1px solid var(--line);background:#fff;}
+.sim-table{width:100%;border-collapse:collapse;font-size:11px;max-height:260px;overflow-y:auto;display:block;}
+.sim-table thead{position:sticky;top:0;background:#f7f8fa;}
+.sim-table th,.sim-table td{border:1px solid var(--line);padding:2px 4px;}
+.sim-table input[type=number]{width:60px;}
+#sim-slider{width:100%;}
+#sim-slider-label{font-weight:bold;font-size:11px;margin-top:6px;}
+#lab-panel,#gen-panel{transition:opacity .15s;}
+.sw{display:flex;align-items:center;gap:6px;}
+.sw input[type=checkbox]{display:none;}
+.sw span.lbl{color:#444;font-size:11px;}
+.sw .pill{width:42px;height:20px;background:#bbb;border-radius:10px;position:relative;cursor:pointer;transition:background .15s;}
+.sw .pill::after{content:'';position:absolute;width:16px;height:16px;background:#fff;border-radius:50%;top:2px;left:2px;transition:left .15s;}
+.sw input:checked + .pill{background:var(--green);}
+.sw input:checked + .pill::after{left:24px;}
+.hidden{display:none!important;}
+.info-card{background:#eef5ff;border:1px solid #b8d0f0;padding:6px;border-radius:4px;font-size:11px;line-height:1.35;}
+#help-btn{font-size:10px;background:#f8f8f8;color:var(--gray);border:1px solid var(--line);padding:2px 6px;}
+.term-cell{font-weight:bold;}
+.dominant-row{display:flex;gap:8px;align-items:center;margin-top:4px;}
+.dominant-row #dominant{flex:1;}
 </style>
 </head>
 <body>
-<div class="spectrum"></div>
-<nav>
- <a href="../index.html" aria-label="WaveLab home">WaveLab</a>
- <ul>
-  <li><a href="../index.html">About</a></li>
-  <li><a href="../projects.html">Projects</a></li>
-  <li><a href="../tools.html" class="active">Tools</a></li>
-  <li><a href="../contact.html">Contact</a></li>
- </ul>
-</nav>
+<div id="app">
 
-<div class="app" id="app">
-<aside class="panel">
- <h2>Input</h2>
- <div class="tabs">
-  <button class="on" data-t="up" aria-selected="true">Upload File (.csv .txt .opm)</button>
-  <button data-t="sim" aria-selected="false">Simulator</button>
-  <button data-t="rep" aria-selected="false">Report</button>
- </div>
+  <!-- ==================== INPUT PANEL ==================== -->
+  <div id="input-panel" class="panel">
+    <h2>Input</h2>
 
- <div class="pane on" id="p-up">
-  <label class="big blue" style="display:block;text-align:center">
-   Load WaveLab File...
-   <input type="file" id="file" accept=".csv,.txt,.opm,.mat" hidden>
-  </label>
-  <p class="hint">
-   .csv / .txt: columns X, Y, W (W in waves).<br>
-   Pupil center and radius are found automatically from the X, Y extent.<br>
-   .opm: lab point cloud (mm), analyzed in microns or waves.<br>
-   At least as many points as the chosen fit-term count.
-  </p>
-  <p class="hint" id="fileInfo"></p>
+    <div class="row">
+      <label>Fit terms</label>
+      <select id="term-menu">
+        <option value="9">9</option>
+        <option value="16">16</option>
+        <option value="36" selected>36</option>
+      </select>
+    </div>
 
-  <div id="pupilBox" class="lg" hidden>
-   <b style="grid-column:1/3">Pupil definition (non-lab files)</b>
-   <span>Automatic pupil</span><label><input type="checkbox" id="pAuto" checked> On</label>
-   <span>Center X</span><input type="number" id="pCx" value="0" step="any">
-   <span>Center Y</span><input type="number" id="pCy" value="0" step="any">
-   <span>Radius</span><input type="number" id="pRad" value="1" min="0.000001" step="any">
+    <div class="row">
+      <label>Map view</label>
+      <select id="view-switch">
+        <option value="2D" selected>2D</option>
+        <option value="3D">3D</option>
+      </select>
+    </div>
+
+    <button class="primary" id="fit-btn" style="width:100%;padding:8px;font-size:14px;">Fit Zernikes</button>
+
+    <div id="progress"><div></div></div>
+
+    <div id="status">No wavefront loaded.</div>
+
+    <div class="row" style="gap:6px;margin-top:6px;">
+      <button id="save-settings-btn" style="flex:1;">Save Settings...</button>
+      <button id="load-settings-btn" style="flex:1;">Load Settings...</button>
+    </div>
+
+    <button id="reset-btn" class="danger" style="margin-top:6px;">Reset</button>
+
+    <div class="tabrow" id="tabs-main">
+      <button class="active" data-tab="upload">Upload File</button>
+      <button data-tab="sim">Simulator</button>
+      <button data-tab="report-tab" style="display:none;">Report</button>
+    </div>
+
+    <!-- Upload tab -->
+    <div class="tabcontent active" id="upload-content">
+      <button class="blue" id="load-file-btn" style="width:100%;padding:8px;">Load Wavefront / Lab File...</button>
+      <div class="hint" id="upload-hint" style="margin-top:8px;">
+        .csv / .txt: columns X, Y, W (W in waves).
+        .mat: variables X, Y, W, or a 201x201 matrix Wm.
+        .opm: lab point cloud (mm), analyzed in microns or waves.
+        At least as many points as the chosen fit-term count.
+      </div>
+
+      <!-- General pupil settings -->
+      <div id="gen-panel" style="margin-top:10px;">
+        <div style="font-weight:bold;margin-bottom:4px;">Pupil (data units)</div>
+        <div class="row"><label>Auto pupil</label>
+          <label class="sw"><input type="checkbox" id="auto-pupil" checked><span class="pill"></span></label>
+        </div>
+        <div class="row"><label>Center X</label><input type="number" id="cx-field" value="0" step="0.0001" disabled style="flex:1;"></div>
+        <div class="row"><label>Center Y</label><input type="number" id="cy-field" value="0" step="0.0001" disabled style="flex:1;"></div>
+        <div class="row"><label>Radius</label><input type="number" id="rad-field" value="1" min="0" step="0.0001" disabled style="flex:1;"></div>
+      </div>
+
+      <!-- Lab settings -->
+      <div id="lab-panel" class="hidden" style="margin-top:10px;">
+        <div style="font-weight:bold;margin-bottom:4px;">Nominal asphere and mask</div>
+        <div class="row"><label>Radius R (mm)</label><input type="number" id="roc-field" value="-45" step="any" style="flex:1;"></div>
+        <div class="row"><label>Conic constant K</label><input type="number" id="conic-field" value="-1" step="any" style="flex:1;"></div>
+        <div class="row"><label>Asphere term A8 (mm^-7)</label><input type="number" id="a8-field" value="2.8e-12" step="any" style="flex:1;"></div>
+        <div class="row"><label>Auto-detect roll-off</label>
+          <label class="sw"><input type="checkbox" id="auto-rolloff" checked><span class="pill"></span></label>
+        </div>
+        <div class="row"><label>Stay inside bevel</label>
+          <label class="sw"><input type="checkbox" id="bevel-cap"><span class="pill"></span></label>
+        </div>
+        <div class="row"><label>Part radius (mm)</label><input type="number" id="partrad-field" value="24.765" min="0" step="any" style="flex:1;"></div>
+        <div class="row"><label>Bevel width (mm)</label><input type="number" id="bevel-field" value="0.5" min="0" step="any" style="flex:1;"></div>
+        <div class="row"><label>Mask radius (mm)</label><input type="number" id="mask-field" value="24" min="0" step="any" disabled style="flex:1;"></div>
+        <div class="row"><label>Remove piston/tip/tilt</label>
+          <label class="sw"><input type="checkbox" id="ptt-switch" checked><span class="pill"></span></label>
+        </div>
+        <div class="row"><label>Wavelength (nm)</label><input type="number" id="wavelength-field" value="632.8" min="1" step="any" style="flex:1;"></div>
+        <div class="row"><label>Report in</label>
+          <select id="lab-unit-switch"><option value="microns" selected>microns</option><option value="waves">waves</option></select>
+        </div>
+        <button id="open-cliff-btn" style="width:100%;margin-top:6px;font-weight:bold;">Open cliff visualizer</button>
+      </div>
+    </div>
+
+    <!-- Simulator tab -->
+    <div class="tabcontent" id="sim-content">
+      <div class="row" style="gap:6px;">
+        <select id="preset-menu" style="flex:1;">
+          <option>Mixed aberrations</option>
+          <option>Mixed + noise</option>
+          <option>Mixed + higher order (beyond Z35)</option>
+        </select>
+        <button id="load-preset-btn">Load Test</button>
+      </div>
+      <div class="row"><label>Mode</label>
+        <select id="mode-switch" style="flex:1;"><option value="Zernike" selected>Zernike</option><option value="Seidel">Seidel</option></select>
+      </div>
+      <div class="row"><label>Field height h (Seidel)</label><input type="number" id="h-field" value="1" min="-1" max="1" step="0.01" disabled style="flex:1;"></div>
+      <div style="max-height:280px;overflow-y:auto;border:1px solid var(--line);margin-top:6px;">
+        <table class="sim-table" id="sim-table">
+          <thead><tr><th>Use</th><th>Term</th><th>Name</th><th>Waves</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div id="sim-slider-label">Slider:</div>
+      <input type="range" id="sim-slider" min="-1" max="1" step="0.001" value="0">
+      <button id="clear-sim-btn" style="width:100%;margin-top:6px;">Clear All</button>
+    </div>
+
+    <!-- Report tab -->
+    <div class="tabcontent" id="report-tab-content">
+      <div class="row"><label>Report title</label></div>
+      <input type="text" id="report-title" value="Zernike Fit Report" style="width:100%;">
+      <div class="row" style="margin-top:6px;"><label>Group members (one per line)</label></div>
+      <textarea id="report-members" rows="3" style="width:100%;"></textarea>
+      <div id="report-date" class="hint"></div>
+      <div id="report-source" class="hint"></div>
+      <div style="font-weight:bold;margin:6px 0;">Formats</div>
+      <div class="row"><label class="sw" style="min-width:0;"><input type="checkbox" id="fmt-pdf" checked><span class="pill"></span><span class="lbl" style="margin-left:44px;">PDF (full report)</span></label></div>
+      <div class="row"><label class="sw" style="min-width:0;"><input type="checkbox" id="fmt-png"><span class="pill"></span><span class="lbl" style="margin-left:44px;">PNG (graphs)</span></label></div>
+      <div class="row"><label class="sw" style="min-width:0;"><input type="checkbox" id="fmt-csv"><span class="pill"></span><span class="lbl" style="margin-left:44px;">CSV (coefficients)</span></label></div>
+      <button class="purple" id="generate-report-btn" style="width:100%;margin-top:6px;padding:8px;">Generate Report...</button>
+    </div>
   </div>
 
-  <div id="labBox" hidden>
-   <div class="lg">
-    <b style="grid-column:1/3">Nominal asphere and mask</b>
-    <span>Radius R (mm)</span><input type="number" id="lR" value="-45" step="any">
-    <span>Conic constant K</span><input type="number" id="lK" value="-1" step="any">
-    <span>Asphere term A8 (mm^-7)</span><input type="number" id="lA8" value="2.8e-12" step="any">
-    <span>Auto-detect roll-off</span><label><input type="checkbox" id="lAuto"> On</label>
-    <span>Part radius (mm)</span><input type="number" id="lPart" value="24.765" step="any">
-    <span>Bevel width (mm)</span><input type="number" id="lBev" value="0.5" step="any">
-    <span>Mask radius (mm)</span><input type="number" id="lMask" value="24" step="any">
-    <span>Remove piston/tip/tilt</span><label><input type="checkbox" id="lPtt" checked> On</label>
-    <span>Wavelength (nm)</span><input type="number" id="lWl" value="632.8" step="any">
-    <span>Report in</span><select id="lUnit"><option>microns</option><option>waves</option></select>
-   </div>
-   <canvas id="radc" width="380" height="210"></canvas>
+  <!-- ==================== OUTPUT PANEL ==================== -->
+  <div id="output-panel" class="panel">
+    <h2>Output</h2>
+
+    <div class="otabrow" id="otabs">
+      <button class="active" data-otab="maps">Wavefront maps</button>
+      <button data-otab="cliff" style="display:none;">Cliff visualizer</button>
+      <button data-otab="lab" style="display:none;">Lab analysis</button>
+    </div>
+
+    <div class="ocontent active" id="maps-content">
+      <div class="maprow">
+        <canvas id="ax-input"></canvas>
+        <canvas id="ax-fit"></canvas>
+        <canvas id="ax-resid"></canvas>
+      </div>
+    </div>
+
+    <div class="ocontent" id="cliff-content">
+      <div class="cliff-controls">
+        <label><b>Mask radius (mm)</b></label>
+        <input type="number" id="cliff-edit" value="24" step="0.001" min="0.05">
+        <input type="range" id="cliff-slider" min="0" max="25" step="0.001" value="24">
+        <button class="primary" id="cliff-detect-btn">Detect Cliff (auto)</button>
+        <div class="hint">Click or drag the plot to move the red line.</div>
+      </div>
+      <div class="cliff-controls" style="grid-template-columns:125px 1fr 1fr;">
+        <label>Plot shows</label>
+        <select id="cliff-view"><option>Raw form error</option><option>Form error minus smooth fit</option></select>
+        <div class="hint">Red = mask radius. Green dotted = detected cliff.</div>
+      </div>
+      <div class="cliff-body">
+        <canvas id="cliff-plot"></canvas>
+        <canvas id="cliff-map"></canvas>
+      </div>
+      <div id="cliff-info">Load a lab (.opm) file to use the cliff visualizer.</div>
+    </div>
+
+    <div class="ocontent" id="lab-content">
+      <div class="lab-grid">
+        <canvas id="lab-sag" class="lab-cell"></canvas>
+        <canvas id="lab-nom" class="lab-cell"></canvas>
+        <canvas id="lab-err" class="lab-cell"></canvas>
+        <canvas id="lab-mask" class="lab-cell"></canvas>
+        <canvas id="lab-coef" class="lab-cell"></canvas>
+        <canvas id="lab-fit" class="lab-cell"></canvas>
+      </div>
+      <div id="lab-answer"></div>
+    </div>
+
+    <!-- Stat cards -->
+    <div class="stats">
+      <div class="card"><div class="cap">INPUT P-V (waves)</div><div class="val" id="card-inpv" style="color:var(--blue)">--</div></div>
+      <div class="card"><div class="cap">INPUT RMS (waves)</div><div class="val" id="card-inrms" style="color:var(--blue)">--</div></div>
+      <div class="card"><div class="cap">FIT P-V (waves)</div><div class="val" id="card-fitpv" style="color:var(--green)">--</div></div>
+      <div class="card"><div class="cap">FIT RMS (waves)</div><div class="val" id="card-fitrms" style="color:var(--green)">--</div></div>
+      <div class="card"><div class="cap">RESIDUAL P-V (waves)</div><div class="val" id="card-respv" style="color:var(--orange)">--</div></div>
+      <div class="card"><div class="cap">RESIDUAL RMS (waves)</div><div class="val" id="card-resrms" style="color:var(--orange)">--</div></div>
+      <div class="card"><div class="cap">FIT QUALITY, R&sup2;</div><div class="val" id="card-r2" style="color:var(--purple)">--</div></div>
+      <div class="card"><div class="cap">SOURCE</div><div class="val" id="card-source" style="font-size:11px;color:var(--gray)">--</div></div>
+    </div>
+
+    <div class="dominant-row">
+      <div id="dominant"></div>
+      <button id="help-btn">What do P-V / RMS / R&sup2; mean?</button>
+    </div>
+
+    <div id="coeff-wrap">
+      <div>
+        <table id="coeff-table">
+          <thead><tr><th>Term</th><th>Description</th><th>Fitted (waves)</th><th>True (waves)</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <canvas id="bar-chart"></canvas>
+    </div>
   </div>
- </div>
-
- <div class="pane" id="p-sim">
-  <div class="frow">Simulator mode
-   <select id="simMode">
-    <option value="zernike">Zernike</option>
-    <option value="seidel">Seidel</option>
-   </select>
-  </div>
-  <div class="frow" id="fieldRow" hidden>Field height h
-   <input id="fieldH" type="number" value="0.5" step="any">
-  </div>
-  <div class="frow">
-   <button class="btn" id="pMixed">Mixed</button>
-   <button class="btn" id="pHigh">Mixed + higher order</button>
-   <button class="btn" id="pClear">Clear All</button>
-  </div>
-  <div class="zt"><table id="zt"></table></div>
-  <p class="hint" id="slLab" style="font-weight:bold;color:#000"></p>
-  <input type="range" id="slider" min="-1" max="1" step="0.01" value="0" style="width:100%">
-  <label class="hint" style="display:block"><input type="checkbox" id="noise"> Add noise (0.02 waves RMS)</label>
- </div>
-
- <div class="pane" id="p-rep">
-  <div class="frow">Report title<input type="text" id="rTitle" value="Zernike Fit Report"></div>
-  <div class="frow">Group members<input type="text" id="rMem" placeholder="Name, Name"></div>
-  <button class="big grn" id="pdf" disabled>Save PDF report</button>
-  <button class="big" style="background:#555" id="csv" disabled>Download CSV</button>
-  <p class="hint">Fit first, then Save PDF report. The report is formatted for US Letter portrait pages. In the print dialog choose “Save as PDF”, keep Portrait orientation, set margins to None or Default, and enable background graphics.</p>
- </div>
-
- <div class="frow"><span>Fit terms</span>
-  <select id="nterms"><option>9</option><option>16</option><option selected>36</option></select>
- </div>
- <div class="frow"><span>Map view</span>
-  <select id="view"><option value="3" selected>3D</option><option value="2">2D</option></select>
- </div>
- <div class="frow">
-  <button class="btn" id="saveState">Save settings</button>
-  <button class="btn" id="loadState">Load settings</button>
-  <input type="file" id="stateFile" accept=".json" hidden>
- </div>
- <div class="frow">
-  <button class="btn" id="reset">Reset</button>
-  <button class="btn" id="help">Help</button>
-  <button class="btn" id="png" disabled>Export maps PNG</button>
- </div>
- <button class="big grn" id="run">Fit Zernikes</button>
- <div id="status">No wavefront fitted yet.</div>
-</aside>
-
-<section id="outp" class="panel">
- <h2>Output</h2>
- <div class="maps">
-  <canvas id="m0" width="420" height="340"></canvas>
-  <canvas id="m1" width="420" height="340"></canvas>
-  <canvas id="m2" width="420" height="340"></canvas>
- </div>
- <p class="hint" id="rotHint" hidden style="margin:2px 0 0">Drag any 3D map horizontally or vertically to reorient all three models. Double-click any map to reset the view.</p>
- <div class="tbl" style="margin-top:12px"><table id="tbl"></table></div>
- <div class="cards" id="cards"></div>
- <canvas id="bars" width="1100" height="400" style="width:100%;height:auto;border:1px solid var(--line)"></canvas>
-</section>
-
-<section id="report"></section>
 </div>
+
+<!-- Hidden file input for settings -->
+<input type="file" id="settings-file" accept=".mat,.json" class="hidden">
 
 <script>
 "use strict";
+/* ==========================================================================
+   1. UTILITIES
+   ========================================================================== */
+function factorial(n){let r=1;for(let i=2;i<=n;i++)r*=i;return r;}
+function clamp01(x){return x<0?0:x>1?1:x;}
+function mean(a){let s=0;for(const v of a)s+=v;return s/(a.length||1);}
+function stdev_p(a){const m=mean(a);let s=0;for(const v of a)s+=(v-m)*(v-m);return Math.sqrt(s/(a.length||1));}
+function median(a){if(!a.length)return 0;const b=Array.from(a).sort((x,y)=>x-y);const n=b.length;return n%2?b[(n-1)/2]:(b[n/2-1]+b[n/2])/2;}
+function maxOf(a){let m=-Infinity;for(const v of a)if(v>m)m=v;return m;}
+function minOf(a){let m=Infinity;for(const v of a)if(v<m)m=v;return m;}
+function hypotAll(x,y){const r=new Float64Array(x.length);for(let i=0;i<x.length;i++)r[i]=Math.hypot(x[i],y[i]);return r;}
+function showEl(el,show){if(show)el.classList.remove('hidden');else el.classList.add('hidden');}
+function $(sel){return document.querySelector(sel);}
 
-const NAMES=[
-'Piston','Tilt, X','Tilt, Y','Defocus','Astig., 0 deg','Astig., 45 deg',
-'Coma, X','Coma, Y','Spherical','Trefoil, X','Trefoil, Y',
-'2nd Astig., 0 deg','2nd Astig., 45 deg','2nd Coma, X','2nd Coma, Y',
-'2nd Spherical','Tetrafoil, X','Tetrafoil, Y','2nd Trefoil, X','2nd Trefoil, Y',
-'3rd Astig., 0 deg','3rd Astig., 45 deg','3rd Coma, X','3rd Coma, Y',
-'3rd Spherical','Pentafoil, X','Pentafoil, Y','2nd Tetrafoil, X',
-'2nd Tetrafoil, Y','3rd Trefoil, X','3rd Trefoil, Y','4th Astig., 0 deg',
-'4th Astig., 45 deg','4th Coma, X','4th Coma, Y','4th Spherical'
+/* ==========================================================================
+   2. ZERNIKE MATH (Wyant)
+   ========================================================================== */
+const ZERNIKE_NAMES = [
+ 'Piston','Tilt, X','Tilt, Y','Defocus',
+ 'Astig., 0 deg','Astig., 45 deg','Coma, X','Coma, Y','Spherical',
+ 'Trefoil, X','Trefoil, Y','2nd Astig., 0 deg','2nd Astig., 45 deg',
+ '2nd Coma, X','2nd Coma, Y','2nd Spherical',
+ 'Tetrafoil, X','Tetrafoil, Y','2nd Trefoil, X','2nd Trefoil, Y',
+ '3rd Astig., 0 deg','3rd Astig., 45 deg','3rd Coma, X','3rd Coma, Y',
+ '3rd Spherical','Pentafoil, X','Pentafoil, Y',
+ '2nd Tetrafoil, X','2nd Tetrafoil, Y','3rd Trefoil, X','3rd Trefoil, Y',
+ '4th Astig., 0 deg','4th Astig., 45 deg','4th Coma, X','4th Coma, Y',
+ '4th Spherical'
 ];
 
-const $=id=>document.getElementById(id);
-const FA=[1,1];
-for(let i=2;i<40;i++)FA[i]=FA[i-1]*i;
-
-const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
-const rms=a=>{
- const m=mean(a);
- return Math.sqrt(mean(a.map(v=>(v-m)**2)));
-};
-const mx=a=>a.reduce((m,v)=>v>m?v:m,-Infinity);
-const mn=a=>a.reduce((m,v)=>v<m?v:m,Infinity);
-const pv=a=>mx(a)-mn(a);
-const norm=a=>Math.sqrt(a.reduce((s,v)=>s+v*v,0));
-
-// ---- Wyant basis and least-squares fit ----
-
-function radial(n,m,r){
- let R=0;
- for(let s=0;s<=(n-m)/2;s++){
-  R+=(s%2?-1:1)*FA[n-s]/
-   (FA[s]*FA[(n+m)/2-s]*FA[(n-m)/2-s])*
-   Math.pow(r,n-2*s);
- }
- return R;
-}
-
-function row(x,y,N){
- const r=Math.hypot(x,y),t=Math.atan2(y,x);
- const K=Math.round(Math.sqrt(N))-1,a=[];
- for(let k=0;k<=K;k++){
-  for(let m=k;m>=0;m--){
-   const R=radial(2*k-m,m,r);
-   if(m>0)a.push(R*Math.cos(m*t),R*Math.sin(m*t));
-   else a.push(R);
+function RadialPoly(n,m,r){
+  const N=r.length, out=new Float64Array(N);
+  for(let i=0;i<N;i++){
+    const rv=r[i]; let sum=0;
+    for(let s=0;s<=(n-m)/2;s++){
+      const c=((s%2)?-1:1)*factorial(n-s)/(factorial(s)*factorial((n+m)/2-s)*factorial((n-m)/2-s));
+      sum+=c*Math.pow(rv,n-2*s);
+    }
+    out[i]=sum;
   }
- }
- return a;
+  return out;
 }
 
-function evalZ(c,x,y){
- const a=row(x,y,c.length);
- return a.reduce((s,v,i)=>s+v*c[i],0);
-}
-
-function fitZ(A,w,N){
- if(w.length<N)
-  throw new Error(`Need at least ${N} points inside the pupil (found ${w.length}).`);
-
- const m=A.length;
- const Q=Array.from({length:N},()=>new Float64Array(m));
- const R=Array.from({length:N},()=>new Float64Array(N));
- let scale=0;
-
- for(let j=0;j<N;j++){
-  const v=Float64Array.from(A,row=>row[j]);
-  const norm0=norm(v);
-  scale=Math.max(scale,norm0);
-
-  // Re-orthogonalized modified Gram-Schmidt QR.
-  for(let pass=0;pass<2;pass++){
-   for(let i=0;i<j;i++){
-    let d=0;
-    for(let k=0;k<m;k++)d+=Q[i][k]*v[k];
-    R[i][j]+=d;
-    for(let k=0;k<m;k++)v[k]-=d*Q[i][k];
-   }
+/** Flat row-major N*nterms basis matrix */
+function BuildZernikeBasis(x,y,nterms){
+  const N=x.length;
+  const r=new Float64Array(N), t=new Float64Array(N);
+  for(let i=0;i<N;i++){r[i]=Math.hypot(x[i],y[i]);t[i]=Math.atan2(y[i],x[i]);}
+  const kmax=Math.round(Math.sqrt(nterms))-1;
+  const A=new Float64Array(N*nterms);
+  let j=0;
+  for(let k=0;k<=kmax;k++){
+    for(let m=k;m>=0;m--){
+      const Rnm=RadialPoly(2*k-m,m,r);
+      if(m>0){
+        for(let i=0;i<N;i++){
+          A[i*nterms+j]=Rnm[i]*Math.cos(m*t[i]);
+          A[i*nterms+j+1]=Rnm[i]*Math.sin(m*t[i]);
+        }
+        j+=2;
+      }else{
+        for(let i=0;i<N;i++)A[i*nterms+j]=Rnm[i];
+        j+=1;
+      }
+    }
   }
-
-  const nv=norm(v);
-  if(!Number.isFinite(nv)||nv<=Math.max(1e-12,scale*1e-11))
-   throw new Error(`The data points do not cover the pupil well enough to separate all ${N} terms (rank deficient).`);
-
-  R[j][j]=nv;
-  for(let k=0;k<m;k++)Q[j][k]=v[k]/nv;
- }
-
- const qty=new Float64Array(N);
- for(let j=0;j<N;j++)
-  for(let k=0;k<m;k++)qty[j]+=Q[j][k]*w[k];
-
- const c=new Float64Array(N);
- for(let i=N-1;i>=0;i--){
-  let v=qty[i];
-  for(let j=i+1;j<N;j++)v-=R[i][j]*c[j];
-  c[i]=v/R[i][i];
- }
-
- const diagonal=Array.from({length:N},(_,i)=>Math.abs(R[i][i]));
- fitZ.condition=Math.max(...diagonal)/Math.max(1e-30,Math.min(...diagonal));
- return Array.from(c);
+  return A;
 }
 
-// ---- Simulator ----
-
-const SEIDEL_IDS=['W011x','W011y','W111','W020','W040','W131','W222','W220','W311'];
-const SEIDEL_NAMES=['Tilt, X','Tilt, Y','Field tilt','Defocus','Spherical','Coma','Astigmatism','Field curvature','Distortion'];
-
-function seidelWave(v,h,x,y){
- const r2=x*x+y*y;
- return v[0]*x+v[1]*y+v[2]*h*y+v[3]*r2+
-  v[4]*r2*r2+v[5]*h*r2*y+v[6]*h*h*y*y+
-  v[7]*h*h*r2+v[8]*h*h*h*y;
+function EvalZernike_Wyant(coeffs,xm,ym){
+  // returns Float64Array aligned with xm/ym with NaN outside unit pupil
+  const N=xm.length, nterms=coeffs.length;
+  const out=new Float64Array(N).fill(NaN);
+  const xin=[], yin=[], idx=[];
+  for(let i=0;i<N;i++){
+    if(Math.hypot(xm[i],ym[i])<=1+1e-9){xin.push(xm[i]);yin.push(ym[i]);idx.push(i);}
+  }
+  if(!idx.length) return out;
+  const A=BuildZernikeBasis(xin,yin,nterms);
+  for(let k=0;k<idx.length;k++){
+    let s=0;
+    for(let j=0;j<nterms;j++) s+=A[k*nterms+j]*coeffs[j];
+    out[idx[k]]=s;
+  }
+  return out;
 }
 
-const zv=new Array(36).fill(0);
-const zu=new Array(36).fill(false);
-const sv=new Array(9).fill(0);
-const su=new Array(9).fill(false);
+/** Householder QR least-squares: solves A x = b; returns coeffs or null if rank-deficient */
+function lstsq(A,b,m,n){
+  const R=new Float64Array(A);  // copy, row-major m*n
+  const y=new Float64Array(b);
+  // We need R as an array of rows for clarity; but for speed just flat.
+  // Householder on R.
+  for(let k=0;k<n;k++){
+    // Compute norm of column k below row k
+    let nrm=0;
+    for(let i=k;i<m;i++) nrm+=R[i*n+k]*R[i*n+k];
+    nrm=Math.sqrt(nrm);
+    if(nrm===0) continue;
+    const alpha=-(R[k*n+k]>=0?nrm:-nrm);
+    // v = x - alpha*e1
+    const v=new Float64Array(m-k);
+    for(let i=k;i<m;i++) v[i-k]=R[i*n+k];
+    v[0]-=alpha;
+    let vnorm2=0;
+    for(let i=0;i<v.length;i++) vnorm2+=v[i]*v[i];
+    if(vnorm2===0) continue;
+    // Apply to R columns k..n-1
+    for(let j=k;j<n;j++){
+      let s=0;
+      for(let i=k;i<m;i++) s+=v[i-k]*R[i*n+j];
+      const f=2*s/vnorm2;
+      for(let i=k;i<m;i++) R[i*n+j]-=f*v[i-k];
+    }
+    // Apply to y
+    let sy=0;
+    for(let i=k;i<m;i++) sy+=v[i-k]*y[i];
+    const fy=2*sy/vnorm2;
+    for(let i=k;i<m;i++) y[i]-=fy*v[i-k];
+    R[k*n+k]=alpha;
+    for(let i=k+1;i<m;i++) R[i*n+k]=0;
+  }
+  // Check rank via min diag
+  let mind=Infinity, maxd=0;
+  for(let i=0;i<n;i++){const d=Math.abs(R[i*n+i]); if(d<mind)mind=d; if(d>maxd)maxd=d;}
+  if(mind < 1e-12*Math.max(maxd,1)) return null;
+  // Back-substitute
+  const x=new Float64Array(n);
+  for(let i=n-1;i>=0;i--){
+    let s=y[i];
+    for(let j=i+1;j<n;j++) s-=R[i*n+j]*x[j];
+    x[i]=s/R[i*n+i];
+  }
+  return {x, mind, maxd};
+}
 
-let sel=3;
-let mode='up';
-let simKind='zernike';
-let addHigherOrder=false;
-
-const activeNames=()=>simKind==='seidel'?SEIDEL_NAMES:NAMES;
-const activeIds=()=>simKind==='seidel'?SEIDEL_IDS:NAMES.map((_,i)=>`Z${i}`);
-const activeVals=()=>simKind==='seidel'?sv:zv;
-const activeUse=()=>simKind==='seidel'?su:zu;
-
-const slText=()=>{
- $('slLab').textContent=
-  `Slider: ${activeIds()[sel]} ${activeNames()[sel]} = ${activeVals()[sel].toFixed(3)} waves`;
-};
-
-function buildZT(){
- const ns=activeNames(),ids=activeIds(),v=activeVals(),u=activeUse();
- $('zt').innerHTML=
-  '<tr><th>Use</th><th>Term</th><th>Name</th><th class="r">Waves</th></tr>'+
-  ns.map((n,i)=>`<tr data-i="${i}">
-   <td><input type="checkbox" ${u[i]?'checked':''}></td>
-   <td>${ids[i]}</td><td>${n}</td>
-   <td class="r"><input type="number" step="0.01" value="${v[i].toFixed(4)}"></td>
-  </tr>`).join('');
-
- $('zt').querySelectorAll('tr[data-i]').forEach(tr=>{
-  const i=+tr.dataset.i;
-  const ck=tr.querySelector('[type=checkbox]');
-  const nm=tr.querySelector('[type=number]');
-
-  tr.onclick=()=>{sel=i;mark();};
-
-  ck.onchange=()=>{
-   u[i]=ck.checked;
-   if(u[i]&&v[i]===0){
-    v[i]=.3;
-    nm.value='.3000';
-   }
+function FitZernike_Wyant(x,y,w,nterms){
+  const N=w.length;
+  if(N<nterms) throw new Error(`Need at least ${nterms} data points inside the pupil to fit ${nterms} terms.`);
+  const A=BuildZernikeBasis(x,y,nterms);
+  const sol=lstsq(A,w,N,nterms);
+  if(!sol) throw new Error(`The data points do not cover the pupil well enough to separate all ${nterms} terms.`);
+  const coeffs=sol.x;
+  const fv=new Float64Array(N), rv=new Float64Array(N);
+  for(let i=0;i<N;i++){
+    let s=0;
+    for(let j=0;j<nterms;j++) s+=A[i*nterms+j]*coeffs[j];
+    fv[i]=s; rv[i]=w[i]-s;
+  }
+  const wArr=Array.from(w);
+  const fvArr=Array.from(fv);
+  const rvArr=Array.from(rv);
+  const stats={
+    PV_input:  maxOf(wArr)-minOf(wArr),
+    RMS_input: stdev_p(wArr),
+    PV_fit:    maxOf(fvArr)-minOf(fvArr),
+    RMS_fit:   stdev_p(fvArr),
+    PV_resid:  maxOf(rvArr)-minOf(rvArr),
+    RMS_resid: stdev_p(rvArr),
+    condition: sol.maxd/sol.mind,
+    R2: 1
   };
-
-  nm.oninput=()=>{
-   v[i]=parseFloat(nm.value)||0;
-   u[i]=v[i]!==0;
-   ck.checked=u[i];
-   if(i===sel){
-    $('slider').value=v[i];
-    slText();
-   }
-  };
- });
- mark();
+  if(stats.RMS_input>1e-12){
+    let ssr=0, sst=0, mw=mean(wArr);
+    for(let i=0;i<N;i++){ssr+=rv[i]*rv[i];sst+=(w[i]-mw)*(w[i]-mw);}
+    stats.R2=1-ssr/sst;
+  }
+  return {coeffs, fv, rv, stats};
 }
 
-function mark(){
- const v=activeVals();
- $('zt').querySelectorAll('tr[data-i]').forEach(tr=>
-  tr.classList.toggle('sel',+tr.dataset.i===sel)
- );
- $('slider').value=v[sel]||0;
- slText();
+/* ==========================================================================
+   3. SEIDEL, PRESET, TERM LABELS
+   ========================================================================== */
+function TermLabels(seidel,nterms){
+  if(seidel){
+    return {ids:['W011x','W011y','W111','W020','W040','W131','W222','W220','W311'],
+            names:['Tilt, X','Tilt, Y','Field tilt','Defocus','Spherical','Coma','Astigmatism','Field curvature','Distortion']};
+  }
+  const ids=[], names=[];
+  for(let k=0;k<nterms;k++){ids.push('Z'+k);names.push(ZERNIKE_NAMES[k]);}
+  return {ids,names};
 }
 
-$('slider').oninput=e=>{
- const v=activeVals(),u=activeUse();
- v[sel]=+e.target.value;
- u[sel]=v[sel]!==0;
- const tr=$('zt').querySelector(`tr[data-i="${sel}"]`);
- if(tr){
-  tr.querySelector('[type=number]').value=v[sel].toFixed(4);
-  tr.querySelector('[type=checkbox]').checked=u[sel];
- }
- slText();
-};
-
-function preset(v){
- zv.fill(0);
- zu.fill(false);
- addHigherOrder=false;
- simKind='zernike';
- $('simMode').value='zernike';
- $('fieldRow').hidden=true;
- v.forEach((x,i)=>{
-  zv[i]=x;
-  zu[i]=x!==0;
- });
- sel=3;
- buildZT();
+function SeidelWavefront(v,h,x,y){
+  const N=x.length, W=new Float64Array(N);
+  for(let i=0;i<N;i++){
+    const xi=x[i], yi=y[i], r2=xi*xi+yi*yi;
+    W[i]=v[0]*xi+v[1]*yi+v[2]*h*yi+v[3]*r2+v[4]*r2*r2+
+         v[5]*h*r2*yi+v[6]*h*h*yi*yi+v[7]*h*h*r2+v[8]*h*h*h*yi;
+  }
+  return W;
 }
 
-const MIX=[
- .05,.02,-.03,.30,.15,-.10,.20,.05,.12,.08,
- 0,0,0,0,0,.04
-];
+function PresetCoefficients(nterms){
+  const c=new Array(36).fill(0);
+  const base=[0.05,0.02,-0.03,0.30,0.15,-0.10,0.20,0.05,0.12];
+  for(let i=0;i<9;i++) c[i]=base[i];
+  c[9]=0.08;
+  c[15]=0.04;
+  return c.slice(0,nterms);
+}
 
-$('pMixed').onclick=()=>preset(MIX);
-$('pHigh').onclick=()=>{
- preset(MIX);
- addHigherOrder=true;
-};
-$('pClear').onclick=()=>{
- activeVals().fill(0);
- activeUse().fill(false);
- buildZT();
-};
+/* ==========================================================================
+   4. GRID / INTERPOLATION / COLORMAP / MISC MATH
+   ========================================================================== */
+/** Bilinear scatter interpolation approximating scatteredInterpolant 'linear'/'none'. */
+function gridForDisplay(x,y,v){
+  const NG=201, x0=-1, x1=1;
+  const dx=(x1-x0)/(NG-1);
+  const N=v.length;
 
-$('simMode').onchange=()=>{
- simKind=$('simMode').value;
- sel=0;
- $('fieldRow').hidden=simKind!=='seidel';
- buildZT();
-};
-
-$('nterms').onchange=mark;
-
-document.querySelectorAll('.tabs button').forEach(b=>{
- b.onclick=()=>{
-  document.querySelectorAll('.tabs button').forEach(x=>{
-   x.classList.toggle('on',x===b);
-   x.setAttribute('aria-selected',x===b?'true':'false');
-  });
-
-  document.querySelectorAll('.pane').forEach(p=>
-   p.classList.toggle('on',p.id==='p-'+b.dataset.t)
-  );
-
-  $('app').classList.toggle('rep',b.dataset.t==='rep');
-
-  if(b.dataset.t!=='rep')mode=b.dataset.t;
- };
-});
-
-// ---- MATLAB Level-5 MAT-file reader ----
-// Supports numeric X, Y, W and 201x201 Wm in Level-5/-v7 MAT files.
-// MATLAB v7.3/HDF5 files are not supported by this browser reader.
-
-async function parseMatFile(buffer){
- const bytes=new Uint8Array(buffer);
- if(bytes.length<128)throw new Error('MAT-file is too short.');
-
- const head=new TextDecoder().decode(bytes.slice(0,116));
- if(head.includes('MATLAB 7.3 MAT-file'))
-  throw new Error('MATLAB v7.3 uses HDF5 and is not supported by this browser reader. Re-save from MATLAB with save(...,"-v7") or export X, Y, W as CSV.');
-
- const endian=String.fromCharCode(bytes[126],bytes[127]);
- const little=endian==='IM';
- if(!little&&endian!=='MI')throw new Error('Unrecognized MAT-file byte order.');
-
- const u32=(v,o)=>v.getUint32(o,little);
-
- const sizes={
-  1:1,2:1,3:2,4:2,5:4,6:4,7:4,9:8,12:8,13:8,14:0,15:0
- };
-
- const readTag=(v,o)=>{
-  const first=u32(v,o);
-  const small=first>>>16;
-
-  if(small){
-   return{type:first&65535,n:small,at:o+4,next:o+8,small:true};
+  // Spatial hash
+  let xmin=Infinity,xmax=-Infinity,ymin=Infinity,ymax=-Infinity;
+  for(let i=0;i<N;i++){if(x[i]<xmin)xmin=x[i];if(x[i]>xmax)xmax=x[i];if(y[i]<ymin)ymin=y[i];if(y[i]>ymax)ymax=y[i];}
+  const ext=Math.max(xmax-xmin,ymax-ymin,1e-12);
+  const cells=64;
+  const cs=ext/cells;
+  const buckets=new Map();
+  const key=(cx,cy)=>cx+','+cy;
+  const cxs=new Int32Array(N), cys=new Int32Array(N);
+  for(let i=0;i<N;i++){
+    const cx=Math.floor((x[i]-xmin)/cs);
+    const cy=Math.floor((y[i]-ymin)/cs);
+    cxs[i]=cx;cys[i]=cy;
+    const k=key(cx,cy);
+    let arr=buckets.get(k); if(!arr){arr=[];buckets.set(k,arr);}
+    arr.push(i);
   }
 
-  const n=u32(v,o+4);
-  const type=first;
-
-  return{
-   type,n,at:o+8,
-   next:o+8+(type===15?n:Math.ceil(n/8)*8),
-   small:false
-  };
- };
-
- const numeric=(v,t)=>{
-  const size=sizes[t.type];
-  if(!size)throw new Error('Unsupported MAT numeric type '+t.type);
-
-  const n=Math.floor(t.n/size);
-  const a=new Array(n);
-  const o=t.at;
-
-  for(let i=0;i<n;i++){
-   const q=o+i*size;
-   switch(t.type){
-    case 1:a[i]=v.getInt8(q);break;
-    case 2:a[i]=v.getUint8(q);break;
-    case 3:a[i]=v.getInt16(q,little);break;
-    case 4:a[i]=v.getUint16(q,little);break;
-    case 5:a[i]=v.getInt32(q,little);break;
-    case 6:a[i]=v.getUint32(q,little);break;
-    case 7:a[i]=v.getFloat32(q,little);break;
-    case 9:a[i]=v.getFloat64(q,little);break;
-    case 12:a[i]=Number(v.getBigInt64(q,little));break;
-    case 13:a[i]=Number(v.getBigUint64(q,little));break;
-    default:throw new Error('Unsupported MAT numeric type '+t.type);
-   }
+  const Wg=new Float64Array(NG*NG).fill(NaN);
+  const K=8;
+  for(let gy=0;gy<NG;gy++){
+    const yy=y0=y0; // (undefined, replaced)
   }
-  return a;
- };
-
- const vars={};
-
- async function parseElements(buf,start=0){
-  const v=new DataView(buf);
-  let off=start;
-
-  while(off+8<=buf.byteLength){
-   const tag=readTag(v,off);
-   if(!tag.n||tag.next>buf.byteLength)break;
-   off=tag.next;
-
-   if(tag.type===15){
-    const compressed=buf.slice(tag.at,tag.at+tag.n);
-    if(typeof DecompressionStream==='undefined')
-     throw new Error('This browser cannot decompress MATLAB -v7 MAT files. Export X, Y, W as CSV.');
-
-    const ds=new DecompressionStream('deflate');
-    const stream=new Blob([compressed]).stream().pipeThrough(ds);
-    const out=await new Response(stream).arrayBuffer();
-    await parseElements(out);
-    continue;
-   }
-
-   if(tag.type!==14)continue;
-
-   let q=tag.at;
-   const end=tag.at+tag.n;
-   const next=()=>{
-    const t=readTag(v,q);
-    q=t.next;
-    return t;
-   };
-
-   next(); // array flags
-   const dims=next();
-   const nameTag=next();
-   const name=new TextDecoder().decode(
-    new Uint8Array(buf,nameTag.at,nameTag.n)
-   ).replace(/\0/g,'');
-
-   const dim=numeric(v,dims);
-   const real=next();
-
-   if(!name||!sizes[real.type])continue;
-
-   vars[name]={
-    data:numeric(v,real),
-    dims:dim
-   };
-
-   if(q<end){}
-  }
- }
-
- await parseElements(buffer,128);
-
- const vx=vars.X||vars.Xd;
- const vy=vars.Y||vars.Yd;
- const vw=vars.W||vars.Wd;
-
- if(vx&&vy&&vw){
-  if(vx.data.length!==vy.data.length||vx.data.length!==vw.data.length)
-   throw new Error('X, Y and W must have the same number of elements.');
-
-  return vx.data.map((x,i)=>[x,vy.data[i],vw.data[i]])
-   .filter(r=>r.every(Number.isFinite));
- }
-
- if(vars.Wm&&vars.Wm.dims[0]===201&&vars.Wm.dims[1]===201){
-  const out=[];
-  for(let row=0;row<201;row++){
-   for(let col=0;col<201;col++){
-    const x=-1+col*.01;
-    const y=-1+row*.01;
-    if(x*x+y*y<=1+1e-9){
-     const idx=row+col*201;
-     out.push([x,y,vars.Wm.data[idx]]);
+  // (corrected loops below)
+  for(let gy=0; gy<NG; gy++){
+    const yq = y0 + gy*dx;
+    for(let gx=0; gx<NG; gx++){
+      const xq = x0 + gx*dx;
+      if(Math.hypot(xq,yq)>1+1e-9) continue;
+      const qcx=Math.floor((xq-xmin)/cs), qcy=Math.floor((yq-ymin)/cs);
+      // collect candidates from 3x3 cells
+      const candIdx=[];
+      for(let ax=-1;ax<=1;ax++)for(let ay=-1;ay<=1;ay++){
+        const arr=buckets.get(key(qcx+ax,qcy+ay));
+        if(arr)for(const ii of arr)candIdx.push(ii);
+      }
+      if(candIdx.length===0){
+        // expand search
+        for(let ax=-3;ax<=3;ax++)for(let ay=-3;ay<=3;ay++){
+          const arr=buckets.get(key(qcx+ax,qcy+ay));
+          if(arr)for(const ii of arr)candIdx.push(ii);
+        }
+        if(candIdx.length===0) continue;
+      }
+      // partial sort by distance
+      const dists=candIdx.map(ii=>Math.hypot(x[ii]-xq,y[ii]-yq));
+      const sorted=candIdx.map((ii,k)=>({ii,d:dists[k]})).sort((a,b)=>a.d-b.d);
+      const use=sorted.slice(0,Math.min(K,sorted.length));
+      // If any dist is essentially 0, use exactly that point
+      if(use[0].d<1e-9){Wg[gy*NG+gx]=v[use[0].ii];continue;}
+      let sw=0, sv=0;
+      for(const u of use){const ww=1/(u.d*u.d); sw+=ww; sv+=ww*v[u.ii];}
+      Wg[gy*NG+gx]=sv/sw;
     }
-   }
   }
-  return out.filter(r=>r.every(Number.isFinite));
- }
-
- throw new Error('The MAT-file must contain numeric variables X, Y and W, or a 201x201 Wm matrix.');
+  return {NG, x0, dx, Wg};
 }
 
-// ---- File loading ----
+const y0 = -1; // for gridForDisplay
 
-let fileData=null;
-let fileName='';
-let lab=null;
-let res=null;
+/** turbo colormap (Google) - t in [0,1] -> [r,g,b] 0..1 */
+function turbo(t){
+  t=clamp01(t);
+  const r=0.13572138+t*(4.61539260+t*(-42.66032258+t*(132.13108234+t*(-152.94239396+t*59.28637943))));
+  const g=0.09140261+t*(2.19418839+t*(4.84296658+t*(-14.18503333+t*(4.27729857+t*2.82956604))));
+  const b=0.10667330+t*(12.64194608+t*(-60.58204836+t*(110.36276771+t*(-89.90310912+t*27.34824973))));
+  return [clamp01(r),clamp01(g),clamp01(b)];
+}
+function turboRGB(t){const [r,g,b]=turbo(t);return [Math.round(r*255),Math.round(g*255),Math.round(b*255)];}
 
-const setStatus=(m,k)=>{
- $('status').textContent=m;
- $('status').className=k||'';
+function colorLimits(vals){
+  let mn=Infinity, mx=-Infinity;
+  for(const v of vals){if(isFinite(v)){if(v<mn)mn=v;if(v>mx)mx=v;}}
+  if(mn===Infinity){mn=0;mx=0;}
+  if(mx-mn<1e-3){const c=(mx+mn)/2; return [c-5e-4, c+5e-4];}
+  return [mn,mx];
+}
+
+/** Andrew's monotone chain convex hull; returns indices into pts in CCW order. */
+function convexHull(x,y){
+  const N=x.length;
+  if(N<3) return [...Array(N).keys()];
+  const pts=Array.from({length:N},(_,i)=>({x:x[i],y:y[i],i}));
+  pts.sort((a,b)=>a.x!==b.x? a.x-b.x : a.y-b.y);
+  const cross=(o,a,b)=>(a.x-o.x)*(b.y-o.y)-(a.y-o.y)*(b.x-o.x);
+  const lower=[];
+  for(const p of pts){while(lower.length>=2 && cross(lower[lower.length-2],lower[lower.length-1],p)<=0)lower.pop();lower.push(p);}
+  const upper=[];
+  for(let i=pts.length-1;i>=0;i--){const p=pts[i];while(upper.length>=2 && cross(upper[upper.length-2],upper[upper.length-1],p)<=0)upper.pop();upper.push(p);}
+  upper.pop();lower.pop();
+  return lower.concat(upper).map(p=>p.i);
+}
+
+function polyArea(x,y,idx){
+  let A=0;
+  for(let k=0;k<idx.length;k++){
+    const i1=idx[k], i2=idx[(k+1)%idx.length];
+    A += x[i1]*y[i2]-x[i2]*y[i1];
+  }
+  return Math.abs(A)/2;
+}
+
+function AutoPupil(x,y){
+  const N=x.length;
+  let xmin=Infinity,xmax=-Infinity,ymin=Infinity,ymax=-Infinity;
+  for(let i=0;i<N;i++){if(x[i]<xmin)xmin=x[i];if(x[i]>xmax)xmax=x[i];if(y[i]<ymin)ymin=y[i];if(y[i]>ymax)ymax=y[i];}
+  const cx=(xmax+xmin)/2, cy=(ymax+ymin)/2;
+  const wx=xmax-xmin, wy=ymax-ymin;
+  let shape='round';
+  if(wx>0&&wy>0){
+    const idx=convexHull(x,y);
+    const A=polyArea(x,y,idx);
+    if(A/(wx*wy)>0.9) shape='rectangle';
+  }
+  let R;
+  if(shape==='rectangle') R=Math.min(wx,wy)/2;
+  else { let rmax=0; for(let i=0;i<N;i++){const r=Math.hypot(x[i]-cx,y[i]-cy); if(r>rmax)rmax=r;} R=rmax; }
+  if(R<=0) R=1;
+  return {cx,cy,R,shape};
+}
+
+/* ==========================================================================
+   5. FILE READING (CSV / TXT / OPM / MAT)
+   ========================================================================== */
+function readFileAsText(file){
+  return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsText(file);});
+}
+function readFileAsArrayBuffer(file){
+  return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsArrayBuffer(file);});
+}
+
+async function inflateZlib(u8){
+  if(typeof DecompressionStream==='undefined') throw new Error("This browser doesn't support DecompressionStream (needed for .mat).");
+  const ds=new DecompressionStream('deflate');
+  const w=ds.writable.getWriter();
+  w.write(u8); w.close();
+  const reader=ds.readable.getReader();
+  const chunks=[];
+  while(true){const{done,value}=await reader.read();if(done)break;chunks.push(value);}
+  const total=chunks.reduce((s,c)=>s+c.length,0);
+  const out=new Uint8Array(total); let off=0;
+  for(const c of chunks){out.set(c,off); off+=c.length;}
+  return out;
+}
+
+function readTag(u8,off,le){
+  const dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength);
+  const word=le?dv.getUint32(off,true):dv.getUint32(off,false);
+  const high=(word>>>16) & 0xFFFF;
+  if(high!==0 && off+4<=u8.length){
+    // small-element form: size in high 16 bits, type in low 16
+    return {type:word&0xFFFF, size:high, dataOffset:off+4, small:true};
+  }
+  const size=le?dv.getUint32(off+4,true):dv.getUint32(off+4,false);
+  return {type:word, size, dataOffset:off+8, small:false};
+}
+
+function readMATValues(u8,off,size,rtype,classId,le){
+  const dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength);
+  const elemSize={1:1,2:1,3:2,4:2,5:4,6:4,7:4,9:8,12:8,13:8}[rtype];
+  if(!elemSize) throw new Error('Unsupported MAT element type: '+rtype);
+  const N=size/elemSize|0;
+  const out=new Float64Array(N);
+  for(let i=0;i<N;i++){
+    const o=off+i*elemSize;
+    switch(rtype){
+      case 1: out[i]=dv.getInt8(o); break;
+      case 2: out[i]=dv.getUint8(o); break;
+      case 3: out[i]=dv.getInt16(o,le); break;
+      case 4: out[i]=dv.getUint16(o,le); break;
+      case 5: out[i]=dv.getInt32(o,le); break;
+      case 6: out[i]=dv.getUint32(o,le); break;
+      case 7: out[i]=dv.getFloat32(o,le); break;
+      case 9: out[i]=dv.getFloat64(o,le); break;
+    }
+  }
+  return out;
+}
+
+async function parseMATElement(u8,off,le,out){
+  const tag=readTag(u8,off,le);
+  const padded=tag.size + ((tag.size%8)?(8-(tag.size%8)):0);
+
+  if(tag.type===15){ // miCOMPRESSED
+    const comp=u8.subarray(tag.dataOffset,tag.dataOffset+tag.size);
+    const un=await inflateZlib(comp);
+    let io=0;
+    while(io<un.length){
+      const before=io;
+      io=await parseMATElement(un,io,le,out);
+      if(io<=before) break;
+    }
+    return off+(tag.small?4:8)+padded;
+  }
+
+  if(tag.type===14){ // miMATRIX
+    const start=tag.dataOffset;
+    let o=start;
+    // flags
+    let t=readTag(u8,o,le); let flagOff=t.dataOffset;
+    const flagBuf=new DataView(u8.buffer,u8.byteOffset+flagOff,t.size);
+    const flags=flagOff>=0 && t.size>=4? flagBuf.getUint32(0,le) : 0;
+    const classId=flags & 0xFF;
+    o+= (t.small?4:8) + t.size + ((t.size%8)?(8-(t.size%8)):0);
+    // dims
+    t=readTag(u8,o,le);
+    const dimDv=new DataView(u8.buffer,u8.byteOffset+t.dataOffset,t.size);
+    const dims=[]; for(let i=0;i<t.size/4;i++) dims.push(dimDv.getInt32(i*4,le));
+    o+=(t.small?4:8)+t.size+((t.size%8)?(8-(t.size%8)):0);
+    // name
+    t=readTag(u8,o,le);
+    let name='';
+    try{name=new TextDecoder().decode(u8.subarray(t.dataOffset,t.dataOffset+t.size));}catch(e){}
+    o+=(t.small?4:8)+t.size+((t.size%8)?(8-(t.size%8)):0);
+    // real part
+    t=readTag(u8,o,le);
+    const vals=readMATValues(u8,t.dataOffset,t.size,t.type,classId,le);
+    o+=(t.small?4:8)+t.size+((t.size%8)?(8-(t.size%8)):0);
+
+    if(name) out[name]={class:classId, dims, values:vals};
+    return off+(tag.small?4:8)+padded;
+  }
+
+  return off+(tag.small?4:8)+padded;
+}
+
+async function loadMATFile(arrayBuffer){
+  const u8=new Uint8Array(arrayBuffer);
+  // Header first 116 bytes: descriptive text, 116-123 subsys, 124-125 version, 126-127 endian
+  const endian=String.fromCharCode(u8[126],u8[127]);
+  const le=endian==='IM';
+  let off=128;
+  const vars={};
+  while(off<u8.length){
+    const before=off;
+    off=await parseMATElement(u8,off,le,vars);
+    if(off<=before) break;
+  }
+  return vars;
+}
+
+async function LoadWavefrontData(file){
+  const name=file.name.toLowerCase();
+  const ext=name.split('.').pop();
+  let X=[], Y=[], W=[], msg='';
+
+  if(ext==='mat'){
+    try{
+      const buf=await readFileAsArrayBuffer(file);
+      const S=await loadMATFile(buf);
+      if(S.X&&S.Y&&S.W){
+        const xv=S.X.values, yv=S.Y.values, wv=S.W.values;
+        X=Array.from(xv); Y=Array.from(yv); W=Array.from(wv);
+      } else if(S.Wm && S.Wm.dims.length===2 && S.Wm.dims[0]===201 && S.Wm.dims[1]===201){
+        const [nr,nc]=S.Wm.dims;
+        for(let j=0;j<nc;j++){
+          for(let i=0;i<nr;i++){
+            const x=-1+j*0.01, y=-1+i*0.01;
+            if(Math.hypot(x,y)<=1+1e-9){
+              X.push(x);Y.push(y);W.push(S.Wm.values[i+j*nr]);
+            }
+          }
+        }
+      } else {
+        return {X:[],Y:[],W:[],msg:'The .mat file needs variables X, Y, W (or a 201x201 Wm).'};
+      }
+    }catch(err){return {X:[],Y:[],W:[],msg:err.message};}
+  } else {
+    try{
+      const txt=await readFileAsText(file);
+      const rows=txt.split(/\r?\n/).map(s=>s.trim()).filter(s=>s.length>0);
+      const data=[];
+      for(const r of rows){
+        const parts=r.split(/[,\t ]+/).filter(s=>s.length);
+        if(parts.length<3) continue;
+        const a=parseFloat(parts[0]), b=parseFloat(parts[1]), c=parseFloat(parts[2]);
+        if(isFinite(a)&&isFinite(b)&&isFinite(c)) data.push([a,b,c]);
+      }
+      if(!data.length) return {X:[],Y:[],W:[],msg:'Expected three columns: X, Y, W.'};
+      X=data.map(r=>r[0]);Y=data.map(r=>r[1]);W=data.map(r=>r[2]);
+    }catch(err){return {X:[],Y:[],W:[],msg:err.message};}
+  }
+
+  if(X.length!==W.length||Y.length!==W.length) return {X:[],Y:[],W:[],msg:'X, Y and W must have the same number of elements.'};
+  // Filter finite
+  const fx=[],fy=[],fw=[];
+  for(let i=0;i<X.length;i++){
+    if(isFinite(X[i])&&isFinite(Y[i])&&isFinite(W[i])){fx.push(X[i]);fy.push(Y[i]);fw.push(W[i]);}
+  }
+  if(fw.length<9) msg='The file has fewer than 9 valid data points (the minimum fit-term count).';
+  return {X:fx,Y:fy,W:fw,msg:''}; // return without fail (partial data ok)
+}
+
+async function LoadOPM(file){
+  let txt;
+  try{ txt=await readFileAsText(file); }catch(err){ return {raw:null,msg:err.message}; }
+  if(txt.indexOf('<Units>')>=0 && txt.indexOf('<Units>Millimeters<')<0){
+    return {raw:null, msg:'The .opm file must be in millimeters.'};
+  }
+  // Find column line "X0,Y0,..."
+  const m=txt.match(/X0\s*,\s*Y0[^\n]*\n/);
+  if(!m) return {raw:null, msg:'Could not find the X0,Y0,... column line.'};
+  const start=m.index+m[0].length;
+  const body=txt.slice(start);
+  const lines=body.split(/\r?\n/);
+  const rows=[];
+  for(const ln of lines){
+    if(!ln.trim()) continue;
+    const p=ln.split(',').map(s=>parseFloat(s));
+    if(p.length<7) continue;
+    if(p.slice(0,7).every(v=>isFinite(v))) rows.push(p.slice(0,7));
+  }
+  if(rows.length<9) return {raw:null,msg:'Fewer than 9 valid data rows (the minimum fit-term count).'};
+  const x=[],y=[],z=[],err=[],nz=[];
+  for(const r of rows){x.push(r[0]);y.push(r[1]);z.push(r[2]);err.push(r[3]);nz.push(r[6]);}
+  return {raw:{x,y,z,err,nz}, msg:null};
+}
+
+/* ==========================================================================
+   6. LAB PROCESSING
+   ========================================================================== */
+function LabFormError(raw,R,K,A8){
+  if(R===0) return {err_um:null,check_um:NaN,msg:'Radius R cannot be zero.',znom:null};
+  const c=1/R;
+  const N=raw.x.length;
+  const znom=new Float64Array(N), err=new Float64Array(N);
+  for(let i=0;i<N;i++){
+    const r2=raw.x[i]*raw.x[i]+raw.y[i]*raw.y[i];
+    const root=1-(1+K)*c*c*r2;
+    if(root<0) return {err_um:null,check_um:NaN,msg:'These R and K values do not reach the edge of the data.',znom:null};
+    znom[i]=c*r2/(1+Math.sqrt(root))+A8*r2*r2*r2*r2;
+    err[i]=1000*(raw.z[i]-znom[i]);
+  }
+  let ss=0;
+  for(let i=0;i<N;i++){
+    const d=err[i]-1000*raw.err[i]/raw.nz[i];
+    ss+=d*d;
+  }
+  const check=Math.sqrt(ss/N);
+  return {err_um:err,check_um:check,msg:'',znom};
+}
+
+function DetectRolloffRadius(x,y,err_um,physicalCap){
+  const N=x.length, r=hypotAll(x,y);
+  let R0=0; for(let i=0;i<N;i++) if(r[i]>R0)R0=r[i];
+  let resFit=new Float64Array(N), Rraw=R0, Rdet=R0;
+  if(N<100){
+    if(isFinite(physicalCap)&&physicalCap>0) Rdet=Math.min(Rdet,physicalCap);
+    return {Rdet,Rraw,resFit};
+  }
+  // Fit 36-term Zernike on normalized coords
+  const xn=new Float64Array(N), yn=new Float64Array(N);
+  for(let i=0;i<N;i++){xn[i]=x[i]/R0;yn[i]=y[i]/R0;}
+  const A=BuildZernikeBasis(xn,yn,36);
+  const keep=new Uint8Array(N).fill(1);
+  for(let iter=0;iter<20;iter++){
+    // Fit on keep
+    const idx=[]; for(let i=0;i<N;i++) if(keep[i]) idx.push(i);
+    const m=idx.length;
+    const Ak=new Float64Array(m*36), bk=new Float64Array(m);
+    for(let k=0;k<m;k++){
+      for(let j=0;j<36;j++) Ak[k*36+j]=A[idx[k]*36+j];
+      bk[k]=err_um[idx[k]];
+    }
+    let sol;
+    try{ sol=lstsq(Ak,bk,m,36); }catch(e){ sol=null; }
+    if(!sol) break;
+    const res=new Float64Array(N);
+    for(let i=0;i<N;i++){
+      let s=0; for(let j=0;j<36;j++) s+=A[i*36+j]*sol.x[j];
+      res[i]=err_um[i]-s;
+    }
+    // median/MAD of kept residuals
+    const keptVals=[]; for(let i=0;i<N;i++) if(keep[i])keptVals.push(res[i]);
+    const med=median(keptVals);
+    const absdev=keptVals.map(v=>Math.abs(v-med));
+    const mad=median(absdev);
+    const sig=Math.max(1.4826*mad,1e-9);
+    let changed=false;
+    for(let i=0;i<N;i++){
+      const nk=(Math.abs(res[i])<6*sig)?1:0;
+      if(nk!==keep[i]){keep[i]=nk;changed=true;}
+    }
+    if(!changed) break;
+  }
+  // Final residual
+  {
+    const idx=[]; for(let i=0;i<N;i++) if(keep[i]) idx.push(i);
+    const m=idx.length;
+    const Ak=new Float64Array(m*36), bk=new Float64Array(m);
+    for(let k=0;k<m;k++){
+      for(let j=0;j<36;j++) Ak[k*36+j]=A[idx[k]*36+j];
+      bk[k]=err_um[idx[k]];
+    }
+    let sol=null;
+    try{ sol=lstsq(Ak,bk,m,36); }catch(e){}
+    if(sol){
+      for(let i=0;i<N;i++){
+        let s=0; for(let j=0;j<36;j++) s+=A[i*36+j]*sol.x[j];
+        resFit[i]=err_um[i]-s;
+      }
+    } else {
+      for(let i=0;i<N;i++) resFit[i]=err_um[i];
+    }
+  }
+  // Ring analysis (0.05 mm rings from outside in)
+  const step=0.05;
+  const nRing=Math.ceil((R0+step)/step);
+  const bad=new Array(nRing).fill(false), empty=new Array(nRing).fill(false);
+  for(let k=0;k<nRing;k++){
+    const lo=k*step, hi=(k+1)*step;
+    let cnt=0, badCnt=0;
+    for(let i=0;i<N;i++){
+      if(r[i]>=lo && r[i]<hi){ cnt++; if(!keep[i]) badCnt++; }
+    }
+    empty[k]=(cnt===0);
+    bad[k]=(cnt>0 && badCnt/cnt>=0.3);
+  }
+  let first=nRing+1;
+  for(let k=nRing-1;k>=0;k--){
+    if(bad[k]) first=k+1;
+    else if(!empty[k]) break;
+  }
+  if(first>nRing){ Rraw=R0; Rdet=R0; }
+  else { Rraw=first*step; Rdet=Math.max(Rraw-step,0.05); }
+  if(isFinite(physicalCap)&&physicalCap>0) Rdet=Math.min(Rdet,physicalCap);
+  return {Rdet,Rraw,resFit};
+}
+
+function AnalyzeFit(x,y,w,isLab,removePTT,nterms){
+  const {coeffs,fv,rv,stats}=FitZernike_Wyant(x,y,w,nterms);
+  let used=Array.from(coeffs);
+  if(!isLab) return {coeffs,fv,rv,stats,used};
+  if(removePTT){
+    used[0]=0;used[1]=0;used[2]=0;
+    const N=w.length;
+    const ptt=new Float64Array(N);
+    for(let i=0;i<N;i++) ptt[i]=coeffs[0]+coeffs[1]*x[i]+coeffs[2]*y[i];
+    const w2=new Float64Array(N), fv2=new Float64Array(N);
+    for(let i=0;i<N;i++){w2[i]=w[i]-ptt[i]; fv2[i]=fv[i]-ptt[i];}
+    w=w2; fv=fv2;
+    // recompute stats
+    const wArr=Array.from(w), rvArr=Array.from(rv);
+    stats.PV_input=maxOf(wArr)-minOf(wArr);
+    stats.RMS_input=stdev_p(wArr);
+    let sst=0; const mw=mean(wArr);
+    for(let i=0;i<N;i++) sst+=(w[i]-mw)*(w[i]-mw);
+    let ssr=0; for(let i=0;i<N;i++) ssr+=rv[i]*rv[i];
+    stats.R2=1-ssr/Math.max(sst,1e-300);
+    // PV/RMS fit on grid
+    const NG=201;
+    let Wmin=Infinity, Wmax=-Infinity, Wss=0, Wcnt=0, Wsum=0;
+    for(let gy=0;gy<NG;gy++){
+      const yy=-1+gy*0.01;
+      for(let gx=0;gx<NG;gx++){
+        const xx=-1+gx*0.01;
+        if(Math.hypot(xx,yy)>1+1e-9) continue;
+        let s=0;
+        // evaluate with used coeffs
+        for(let j=0;j<nterms;j++) s+=used[j]*zernikeTermValue(j,xx,yy);
+        if(s<Wmin)Wmin=s; if(s>Wmax)Wmax=s;
+        Wsum+=s; Wss+=s*s; Wcnt++;
+      }
+    }
+    stats.PV_fit=Wmax-Wmin;
+    if(removePTT) stats.RMS_fit=Math.sqrt(Wss/Wcnt);
+    else stats.RMS_fit=Math.sqrt(Wss/Wcnt - Math.pow(Wsum/Wcnt,2));
+  }
+  return {coeffs,fv,rv,stats,used};
+}
+
+/** Evaluate single Zernike term j at point (x,y) - used for grid stats. */
+function zernikeTermValue(j,x,y){
+  const r=Math.hypot(x,y), t=Math.atan2(y,x);
+  const kmax=Math.round(Math.sqrt(j+1))-1; // overkill; we need per-term (k,m)
+  // Determine (k,m,cos/sin) for term j
+  let idx=0;
+  for(let k=0;;k++){
+    for(let m=k;m>=0;m--){
+      if(m>0){
+        if(idx===j) return RadialPoly(2*k-m,m,[r])[0]*Math.cos(m*t);
+        if(idx+1===j) return RadialPoly(2*k-m,m,[r])[0]*Math.sin(m*t);
+        idx+=2;
+      } else {
+        if(idx===j) return RadialPoly(2*k,m,[r])[0];
+        idx+=1;
+      }
+      if(idx>j) return 0;
+    }
+  }
+}
+
+/* ==========================================================================
+   7. STATE
+   ========================================================================== */
+let NTERMS = 36;
+let Xd=null, Yd=null, Wd=null;
+let coeffs_true=null;
+let isSim=false, isLab=false;
+let labRaw=null, labZnom=null, labErrUm=null, labFile='';
+let labDet={R:NaN, Rraw:NaN, res:null};
+let labRmax=1;
+let srcName='';
+let simInfo=[];
+let maps={};
+let result=null;
+let cliffDrag=false;
+let zUse=new Array(36).fill(false), zMag=new Array(36).fill(0);
+let sUse=new Array(9).fill(false), sMag=new Array(9).fill(0);
+let selZ=3, selS=4;
+
+const COL = {
+  blue:[0.16,0.45,0.80], green:[0.11,0.60,0.40],
+  orange:[0.85,0.45,0.10], purple:[0.50,0.28,0.72], gray:[0.45,0.45,0.45]
 };
+const COL_HEX = {blue:'#2973cc', green:'#1c9c66', orange:'#d97217', purple:'#8047b8', gray:'#737373', navy:'#17295c'};
 
-function parseOPM(txt){
- if(txt.includes('<Units>')&&!txt.includes('<Units>Millimeters<'))
-  throw new Error('The .opm file must be in millimeters.');
+/* ==========================================================================
+   8. CANVAS DRAWING HELPERS
+   ========================================================================== */
+function clearCanvas(cv){const ctx=cv.getContext('2d');cv.width=cv.clientWidth*cv.width/cv.clientWidth;/* force reset */cv.width=cv.width;ctx.clearRect(0,0,cv.width,cv.height);}
 
- const m=/X0\s*,\s*Y0[^\n]*\n/.exec(txt);
- if(!m)throw new Error('Could not find the X0,Y0,... column line.');
-
- const o={x:[],y:[],z:[],er:[],nz:[],r:[]};
-
- for(const l of txt.slice(m.index+m[0].length).split(/\r?\n/)){
-  const p=l.split(',');
-  if(p.length<7)continue;
-
-  const v=p.slice(0,7).map(Number);
-  if(!v.every(Number.isFinite))continue;
-
-  o.x.push(v[0]);
-  o.y.push(v[1]);
-  o.z.push(v[2]);
-  o.er.push(v[3]);
-  o.nz.push(v[6]);
-  o.r.push(Math.hypot(v[0],v[1]));
- }
-
- if(o.x.length<9)
-  throw new Error('Fewer than 9 valid data rows (the minimum fit-term count).');
-
- return o;
-}
-
-function labForm(){
- const R=+$('lR').value;
- const K=+$('lK').value;
- const A8=+$('lA8').value;
-
- if(!R)throw new Error('Radius R cannot be zero.');
-
- const c=1/R;
- const err=[];
- let ss=0;
-
- for(let i=0;i<lab.x.length;i++){
-  const r2=lab.r[i]**2;
-  const root=1-(1+K)*c*c*r2;
-
-  if(root<0)
-   throw new Error('These R and K values do not reach the edge of the data.');
-
-  const e=1000*(lab.z[i]-(c*r2/(1+Math.sqrt(root))+A8*r2**4));
-  const d=e-1000*lab.er[i]/lab.nz[i];
-
-  err.push(e);
-  ss+=d*d;
- }
-
- return{err,check:Math.sqrt(ss/err.length)};
-}
-
-function detectRolloff(err,cap){
- const r=lab.r;
- const rmax=mx(r);
- if(!(rmax>0))return 1;
-
- const nb=Math.max(20,Math.round(rmax/.25));
- const bins=Array.from({length:nb},()=>[]);
-
- r.forEach((v,i)=>
-  bins[Math.min(nb-1,Math.floor(v/rmax*nb))].push(err[i])
- );
-
- const ctr=bins.map((_,b)=>(b+.5)*rmax/nb);
-
- const sd=bins.map(a=>{
-  if(a.length<3)return NaN;
-  const m=mean(a);
-  return Math.sqrt(a.reduce((q,v)=>q+(v-m)**2,0)/(a.length-1));
- });
-
- const med=a=>{
-  a=a.slice().sort((x,y)=>x-y);
-  const n=a.length;
-  return n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2;
- };
-
- let Rd;
-
- if(sd.filter(v=>Number.isFinite(v)).length<5){
-  Rd=rmax;
- }else{
-  let base=med(sd.filter((v,b)=>Number.isFinite(v)&&ctr[b]<.7*rmax));
-  if(!Number.isFinite(base)||base<=0)
-   base=med(sd.filter(Number.isFinite));
-
-  const fb=sd.findIndex(v=>Number.isFinite(v)&&v>5*base);
-  Rd=fb<0?rmax:ctr[fb];
- }
-
- return cap>0?Math.min(Rd,cap):Rd;
-}
-
-function plotRad(cv,r,e,mask){
- const g=cv.getContext('2d');
- const W=cv.width,H=cv.height;
- const L=46,B=30,T=22,Rr=10;
- const rx=mx(r),lo=mn(e),hi=mx(e),sp=(hi-lo)||1;
- const X=v=>L+v/rx*(W-L-Rr);
- const Y=v=>T+(hi-v)/sp*(H-T-B);
-
- g.fillStyle='#fff';
- g.fillRect(0,0,W,H);
- g.strokeStyle='#e3e3e3';
- g.fillStyle='#000';
- g.font='10px Arial';
- g.textAlign='center';
-
- for(let k=0;k<=5;k++){
-  const v=rx*k/5;
-  g.beginPath();
-  g.moveTo(X(v),T);
-  g.lineTo(X(v),H-B);
-  g.stroke();
-  g.fillText(v.toFixed(0),X(v),H-B+12);
- }
-
- g.textAlign='right';
- for(let k=0;k<=4;k++){
-  const v=lo+sp*k/4;
-  g.beginPath();
-  g.moveTo(L,Y(v));
-  g.lineTo(W-Rr,Y(v));
-  g.stroke();
-  g.fillText(v.toFixed(2),L-4,Y(v)+3);
- }
-
- g.fillStyle='#2872c8';
- const st=Math.ceil(r.length/6000);
- for(let i=0;i<r.length;i+=st)
-  g.fillRect(X(r[i]),Y(e[i]),2,2);
-
- g.strokeStyle='#d02626';
- g.setLineDash([5,4]);
- g.lineWidth=1.5;
- g.beginPath();
- g.moveTo(X(mask),T);
- g.lineTo(X(mask),H-B);
- g.stroke();
- g.setLineDash([]);
- g.lineWidth=1;
-
- g.fillStyle='#000';
- g.textAlign='center';
- g.font='11px Arial';
- g.fillText(`Mask radius ${(+mask).toFixed(2)} mm (red line)`,W/2,13);
- g.fillText('Radius (mm) / form error (µm)',(L+W)/2,H-4);
-}
-
-function scat(cv,x,y,z){
- const g=cv.getContext('2d');
- const W=cv.width,H=cv.height;
- const rx=Math.max(mx(x.map(Math.abs)),mx(y.map(Math.abs)));
- const s=Math.min(W*.7,H-30)/2;
- const cx=W*.4,cy=H/2;
- const lo=mn(z),hi=mx(z);
-
- g.fillStyle='#fff';
- g.fillRect(0,0,W,H);
-
- const st=Math.ceil(x.length/20000);
- for(let i=0;i<x.length;i+=st){
-  g.fillStyle=turbo((z[i]-lo)/((hi-lo)||1));
-  g.fillRect(cx+x[i]/rx*s-1.5,cy-y[i]/rx*s-1.5,3,3);
- }
-
- cbar(g,W*.82,20,H-40,lo,hi);
-}
-
-function labUpdate(){
- if(!lab)return;
-
- try{
-  const auto=$('lAuto').checked;
-
-  if(auto){
-   const p=+$('lPart').value;
-   const cap=p<=0?0:p-(+$('lBev').value);
-   $('lMask').value=Math.round(detectRolloff(labForm().err,cap)*1000)/1000;
+function fitCanvas(cv){
+  const dpr=window.devicePixelRatio||1;
+  const w=cv.clientWidth||cv.parentElement.clientWidth||300;
+  const h=cv.clientHeight||cv.parentElement.clientHeight||200;
+  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){
+    cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
   }
-
-  $('lMask').disabled=auto;
-
-  const f=labForm();
-  lab.err_um=f.err;
-  lab.check=f.check;
-
-  plotRad($('radc'),lab.r,f.err,+$('lMask').value);
-
-  setStatus(
-   f.check>.1
-    ?`Form error differs from the instrument by ${f.check.toFixed(2)} µm RMS. Check R, K and A8.`
-    :"Lab file loaded. Matches the instrument's Error column.\nPress Fit Zernikes.",
-   f.check>.1?'err':'ok'
-  );
- }catch(e){
-  lab.err_um=null;
-  setStatus(e.message,'err');
- }
+  const ctx=cv.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  return {ctx, w, h};
 }
 
-document.querySelectorAll('#labBox input,#labBox select').forEach(el=>{
- el.oninput=el.onchange=labUpdate;
-});
+/** Render a prepared 201x201 map (Wg with NaN outside) into a canvas.
+    Grid spans [-1,1] in units (unless xRange/yRange given). */
+function drawMap2D(cv, grid, title, unit, clims, xRange, yRange){
+  const {ctx,w,h}=fitCanvas(cv);
+  ctx.save();
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);
+  const mL=48,mR=70,mT=26,mB=32;
+  const pw=w-mL-mR, ph=h-mT-mB;
 
-$('file').onchange=async e=>{
- const f=e.target.files[0];
- if(!f)return;
-
- fileName=f.name;
- fileData=null;
- lab=null;
- $('labBox').hidden=true;
- $('pupilBox').hidden=true;
- $('fileInfo').textContent='';
-
- try{
-  if(f.name.toLowerCase().endsWith('.mat')){
-   fileData=await parseMatFile(await f.arrayBuffer());
-   $('pupilBox').hidden=false;
-   $('fileInfo').textContent=`Loaded ${fileData.length} points from ${f.name} (MAT-file).`;
-   setStatus('MAT-file loaded.','ok');
-   return;
-  }
-
-  const txt=await f.text();
-
-  if(/\.opm$/i.test(f.name)){
-   lab=parseOPM(txt);
-   $('labBox').hidden=false;
-   $('fileInfo').textContent=`Loaded ${lab.x.length} points from ${f.name}.`;
-   labUpdate();
-   return;
-  }
-
-  fileData=txt.split(/\r?\n/)
-   .map(l=>l.trim().split(/[\s,;]+/).map(Number))
-   .filter(r=>r.length>=3&&r.slice(0,3).every(Number.isFinite))
-   .map(r=>r.slice(0,3));
-
-  $('pupilBox').hidden=false;
-  $('fileInfo').textContent=fileData.length
-   ?`Loaded ${fileData.length} points from ${f.name}.`
-   :'No numeric X, Y, W rows found.';
-
-  setStatus(fileData.length?'Data file loaded.':'No usable data found.',fileData.length?'ok':'err');
-
- }catch(err){
-  fileData=null;
-  lab=null;
-  $('fileInfo').textContent='';
-  setStatus(`Could not read "${f.name}". ${err.message}`,'err');
- }
-};
-
-function autoPupil(d){
- const xs=d.map(r=>r[0]);
- const ys=d.map(r=>r[1]);
- const cx=(mn(xs)+mx(xs))/2;
- const cy=(mn(ys)+mx(ys))/2;
- const wx=mx(xs)-mn(xs);
- const wy=mx(ys)-mn(ys);
-
- const pts=d.map(r=>[r[0],r[1]])
-  .sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
-
- const cross=(o,a,b)=>
-  (a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
-
- let lo=[],hi=[];
-
- for(const q of pts){
-  while(lo.length>1&&cross(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();
-  lo.push(q);
- }
-
- for(let i=pts.length-1;i>=0;i--){
-  const q=pts[i];
-  while(hi.length>1&&cross(hi[hi.length-2],hi[hi.length-1],q)<=0)hi.pop();
-  hi.push(q);
- }
-
- const hull=lo.slice(0,-1).concat(hi.slice(0,-1));
- let area=0;
-
- for(let i=0;i<hull.length;i++){
-  const q=hull[i],z=hull[(i+1)%hull.length];
-  area+=q[0]*z[1]-z[0]*q[1];
- }
-
- const fill=wx*wy?Math.abs(area/2)/(wx*wy):0;
- const rect=fill>.9;
- const R=rect
-  ?Math.min(wx,wy)/2
-  :d.reduce((m,q)=>Math.max(m,Math.hypot(q[0]-cx,q[1]-cy)),0);
-
- return{cx,cy,R:R>0?R:1,shape:rect?'rectangle':'round'};
-}
-
-// ---- Coefficient charts ----
-
-function vbars(cv,c,u){
- const g=cv.getContext('2d');
- const W=cv.width,H=cv.height,N=c.length,L=64,R=12,T=28,B=52;
-
- g.fillStyle='#fff';
- g.fillRect(0,0,W,H);
-
- const lo=Math.min(0,mn(c));
- const hi=Math.max(0,mx(c));
- const sp=(hi-lo)||.2;
- const y0=lo-.08*sp,y1=hi+.08*sp;
- const Y=v=>T+(y1-v)/(y1-y0)*(H-T-B);
- const bw=(W-L-R)/N;
- const X=i=>L+i*bw;
-
- const cut=[1,4,9,16,25,36];
- const gn=['Tilt/Focus','Primary','Secondary','3rd','4th'];
-
- g.font='12px Arial';
- g.textAlign='center';
-
- for(let k=0;k<5&&cut[k]<N;k++){
-  const a=cut[k],b=Math.min(cut[k+1],N);
-  if(k%2===0){
-   g.fillStyle='#e9ecf4';
-   g.fillRect(X(a),T,X(b)-X(a),H-T-B);
-  }
-  g.strokeStyle='#999';
-  g.beginPath();
-  g.moveTo(X(a),T);
-  g.lineTo(X(a),H-B);
-  g.stroke();
-  g.fillStyle='#555';
-  g.fillText(gn[k],(X(a)+X(b))/2,T+15);
- }
-
- g.strokeStyle='#ddd';
- g.textAlign='right';
-
- for(let k=0;k<=5;k++){
-  const v=y0+(y1-y0)*k/5;
-  g.beginPath();
-  g.moveTo(L,Y(v));
-  g.lineTo(W-R,Y(v));
-  g.stroke();
-  g.fillStyle='#000';
-  g.fillText(v.toFixed(2),L-6,Y(v)+4);
- }
-
- g.strokeStyle='#000';
- g.strokeRect(L,T,W-L-R,H-T-B);
- g.beginPath();
- g.moveTo(L,Y(0));
- g.lineTo(W-R,Y(0));
- g.stroke();
-
- c.forEach((v,i)=>{
-  g.fillStyle='#1d9b6c';
-  g.fillRect(X(i)+bw*.15,Math.min(Y(0),Y(v)),bw*.7,Math.abs(Y(v)-Y(0)));
-  g.save();
-  g.translate(X(i)+bw/2+4,H-B+8);
-  g.rotate(-Math.PI/2);
-  g.fillStyle='#000';
-  g.textAlign='right';
-  g.font='11px Arial';
-  g.fillText(`Z${i}`,0,0);
-  g.restore();
- });
-
- g.fillStyle='#000';
- g.textAlign='center';
- g.font='bold 13px Arial';
- g.fillText('Zernike coefficients',(L+W-R)/2,16);
- g.font='12px Arial';
- g.save();
- g.translate(14,(T+H-B)/2);
- g.rotate(-Math.PI/2);
- g.fillText(`Coefficient (${u})`,0,0);
- g.restore();
- g.fillText('Term number',(L+W-R)/2,H-6);
-}
-
-function hbars(cv,c,u){
- const g=cv.getContext('2d');
- const W=cv.width,H=cv.height,N=c.length;
- const L=Math.round(W*.3),R=12,T=10,B=36;
-
- g.fillStyle='#fff';
- g.fillRect(0,0,W,H);
-
- const lo=Math.min(0,...c),hi=Math.max(0,...c);
- const sp=(hi-lo)||.2;
- const x0=lo-.05*sp,x1=hi+.3*sp;
- const X=v=>L+(v-x0)/(x1-x0)*(W-L-R);
- const rh=(H-T-B)/N;
- const Y=i=>T+i*rh;
-
- const cut=[1,4,9,16,25,36];
- const gn=['Tilt/Focus','Primary','Secondary','3rd','4th'];
-
- g.font=Math.max(9,Math.min(12,rh*.75))+'px Arial';
-
- for(let k=0;k<5&&cut[k]<N;k++){
-  const a=cut[k],b=Math.min(cut[k+1],N);
-  if(k%2===0){
-   g.fillStyle='#e9ecf4';
-   g.fillRect(L,Y(a),W-L-R,Y(b)-Y(a));
-  }
-  g.strokeStyle='#999';
-  g.beginPath();
-  g.moveTo(L,Y(a));
-  g.lineTo(W-R,Y(a));
-  g.stroke();
-  g.fillStyle='#555';
-  g.textAlign='right';
-  g.fillText(gn[k],W-R-8,(Y(a)+Y(b))/2+4);
- }
-
- g.strokeStyle='#ddd';
- for(let k=0;k<=5;k++){
-  const v=x0+(x1-x0)*k/5;
-  g.beginPath();
-  g.moveTo(X(v),T);
-  g.lineTo(X(v),H-B);
-  g.stroke();
-  g.fillStyle='#000';
-  g.textAlign='center';
-  g.fillText(v.toFixed(2),X(v),H-B+14);
- }
-
- g.strokeStyle='#000';
- g.strokeRect(L,T,W-L-R,H-T-B);
- g.beginPath();
- g.moveTo(X(0),T);
- g.lineTo(X(0),H-B);
- g.stroke();
-
- c.forEach((v,i)=>{
-  g.fillStyle='#1d9b6c';
-  g.fillRect(Math.min(X(0),X(v)),Y(i)+rh*.15,Math.abs(X(v)-X(0)),rh*.7);
-  g.fillStyle='#000';
-  g.textAlign='right';
-  g.fillText(`Z${i}  ${NAMES[i]}`,L-5,Y(i)+rh*.7);
- });
-
- g.textAlign='center';
- g.fillText(`Coefficient (${u})`,(L+W-R)/2,H-6);
-}
-
-// ---- Fit and render ----
-
-const randn=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*Math.PI*Math.random());
-
-$('run').onclick=()=>{
- try{
-  const N=+$('nterms').value;
-  const P=[],w=[];
-  const isLab=mode==='up'&&!!lab;
-  let truth=null,info,total,src,simLines=[],unit='waves',ptt=false,mask=1;
-
-  if(mode==='sim'){
-   const n=101;
-   const values=activeVals().map((v,i)=>activeUse()[i]?v:0);
-   const h=+$('fieldH').value;
-
-   info=[
-    'Pupil center (x, y)','0.0000, 0.0000',
-    'Pupil radius','1.0000'
-   ];
-
-   for(let i=0;i<n;i++){
-    for(let j=0;j<n;j++){
-     const x=-1+2*i/(n-1);
-     const y=-1+2*j/(n-1);
-     if(x*x+y*y<=1){
-      P.push([x,y]);
-      w.push(simKind==='seidel'
-       ?seidelWave(values,h,x,y)
-       :evalZ(values,x,y));
-     }
+  const NG=grid.NG;
+  const off=document.createElement('canvas');
+  off.width=NG; off.height=NG;
+  const octx=off.getContext('2d');
+  const img=octx.createImageData(NG,NG);
+  const [lo,hi]=clims;
+  const span=hi-lo||1;
+  for(let gy=0;gy<NG;gy++){
+    // gridForDisplay row-major: Wg[gy*NG+gx]
+    for(let gx=0;gx<NG;gx++){
+      const v=grid.Wg[gy*NG+gx];
+      const off4=(gy*NG+gx)*4;
+      if(!isFinite(v)){ img.data[off4+3]=0; continue; }
+      const t=(v-lo)/span;
+      const [r,g,b]=turboRGB(t);
+      img.data[off4]=r;img.data[off4+1]=g;img.data[off4+2]=b;img.data[off4+3]=255;
     }
-   }
+  }
+  octx.putImageData(img,0,0);
+  // Draw to canvas with vertical flip if needed (grid y increases upward)
+  ctx.imageSmoothingEnabled=false;
+  ctx.save();
+  ctx.translate(mL,mT);
+  // We want y increasing upward: draw flipped
+  ctx.scale(pw/NG, -ph/NG);
+  ctx.translate(0, -NG);
+  ctx.drawImage(off,0,0);
+  ctx.restore();
 
-   if(simKind==='seidel'){
-    const B=P.map(q=>row(q[0],q[1],N));
-    truth=fitZ(B,w.slice(),N);
-    src='Simulator (Seidel)';
-    simLines=[
-     `Mode: Seidel, field height h = ${h}`,
-     ...values.map((v,i)=>[v,i])
-      .filter(a=>a[0]!==0)
-      .map(a=>`${SEIDEL_IDS[a[1]]}  ${SEIDEL_NAMES[a[1]]}  ${a[0].toFixed(3)} waves`)
-    ];
-   }else{
-    truth=values.slice(0,N);
-    src='Simulator (Zernike)';
-    simLines=[
-     'Mode: Zernike',
-     ...values.map((v,i)=>[v,i])
-      .filter(a=>a[0]!==0)
-      .map(a=>`Z${a[1]}  ${NAMES[a[1]]}  ${a[0].toFixed(3)} waves`)
-    ];
-   }
+  // Axes
+  ctx.strokeStyle='#333';ctx.lineWidth=1;
+  ctx.strokeRect(mL,mT,pw,ph);
+  ctx.fillStyle='#222';ctx.font='10px sans-serif';ctx.textAlign='center';
+  ctx.fillText('ρx', mL+pw/2, h-12);
+  ctx.save();ctx.translate(14,mT+ph/2);ctx.rotate(-Math.PI/2);ctx.fillText('ρy',0,0);ctx.restore();
+  ctx.font='bold 10px sans-serif';ctx.fillText(title, mL+pw/2, 16);
 
-   if(addHigherOrder&&simKind==='zernike'){
-    for(let k=0;k<w.length;k++)
-     w[k]+=.05*radial(12,0,Math.hypot(P[k][0],P[k][1]));
-    simLines.push('Added: 12th-order spherical, 0.05 waves');
-   }
+  // Colorbar
+  const cbX=mL+pw+8, cbW=16, cbY=mT, cbH=ph;
+  for(let iy=0;iy<cbH;iy++){
+    const t=1-iy/(cbH-1);
+    const [r,g,b]=turboRGB(t);
+    ctx.fillStyle=`rgb(${r},${g},${b})`;
+    ctx.fillRect(cbX, cbY+iy, cbW, 1);
+  }
+  ctx.strokeStyle='#333';ctx.strokeRect(cbX,cbY,cbW,cbH);
+  ctx.fillStyle='#222';ctx.font='9px sans-serif';ctx.textAlign='left';
+  for(let i=0;i<=4;i++){
+    const v=lo+(hi-lo)*i/4;
+    const py=cbY+cbH-(i/4)*(cbH-1);
+    ctx.fillText(v.toFixed(3), cbX+cbW+3, py+3);
+  }
+  ctx.save();
+  ctx.restore();
+}
 
-   if($('noise').checked){
-    for(let k=0;k<w.length;k++)w[k]+=.02*randn();
-    simLines.push('Added: random noise, 0.02 waves RMS');
-   }
+function drawMap3D(cv, grid, title, unit, clims, xRange, yRange){
+  const {ctx,w,h}=fitCanvas(cv);
+  ctx.save();
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);
+  const mL=48,mR=68,mT=26,mB=32;
+  ctx.fillStyle='#222';ctx.font='bold 10px sans-serif';ctx.textAlign='center';
+  ctx.fillText(title, w/2, 16);
 
-   total=P.length;
+  const NG=grid.NG;
+  const [lo,hi]=clims; const span=hi-lo||1;
+  const x0 = xRange? xRange[0] : -1, x1= xRange? xRange[1]:1;
+  const y0 = yRange? yRange[0] : -1, y1= yRange? yRange[1]:1;
+  const zc = (lo+hi)/2;
+  const az = -37.5*Math.PI/180, el=30*Math.PI/180;
+  const ca=Math.cos(az), sa=Math.sin(az), ce=Math.cos(el), se=Math.sin(el);
+  const pScale = Math.min((w-mL-mR)/2.2, (h-mT-mB)/2.2);
 
-  }else if(isLab){
-   if(!lab.err_um)throw new Error('Fix the lab settings first.');
-
-   mask=+$('lMask').value;
-   if(!(mask>0))throw new Error('Mask radius must be positive.');
-
-   const wl=+$('lWl').value;
-   const waves=$('lUnit').value==='waves';
-   const scale=waves?wl/1000:1;
-
-   unit=waves?'waves':'µm';
-   ptt=$('lPtt').checked;
-
-   lab.x.forEach((x,i)=>{
-    const xn=x/mask,yn=lab.y[i]/mask;
-    if(xn*xn+yn*yn<=1+1e-9){
-     P.push([xn,yn]);
-     w.push(lab.err_um[i]/scale);
-    }
-   });
-
-   total=lab.x.length;
-   src=fileName;
-
-   info=[
-    'Pupil center (x, y)','0.0000, 0.0000',
-    'Pupil radius (mm)',mask.toFixed(4)
-   ];
-
-   simLines=[
-    `Nominal surface: R = ${+$('lR').value} mm, K = ${+$('lK').value}, A8 = ${(+$('lA8').value).toPrecision(4)}`,
-    `Mask radius: ${mask.toFixed(3)} mm${$('lAuto').checked?' (auto-detected)':''}`,
-    `Piston/tip/tilt removed: ${ptt?'On':'Off'}`,
-    'Form error = measured Z - nominal Z',
-    `Reported in ${waves?'waves':'microns'} (wavelength ${wl.toFixed(1)} nm)`,
-    `Difference from instrument Error column: ${lab.check.toFixed(4)} um RMS`
-   ];
-
-  }else{
-   if(!fileData||!fileData.length)
-    throw new Error('Load a data file first.');
-
-   const p=$('pAuto').checked
-    ?autoPupil(fileData)
-    :{
-      cx:+$('pCx').value,
-      cy:+$('pCy').value,
-      R:+$('pRad').value,
-      shape:'manual'
-     };
-
-   if(!(p.R>0))throw new Error('Pupil radius must be positive.');
-
-   $('pCx').value=p.cx;
-   $('pCy').value=p.cy;
-   $('pRad').value=p.R;
-
-   total=fileData.length;
-   src=fileName;
-
-   info=[
-    'Pupil center (x, y)',`${p.cx.toFixed(4)}, ${p.cy.toFixed(4)}`,
-    'Pupil radius',p.R.toFixed(4)
-   ];
-
-   if(p.shape==='rectangle')
-    simLines.push('Rectangular data detected: using the inscribed circle.');
-
-   fileData.forEach(r=>{
-    const x=(r[0]-p.cx)/p.R;
-    const y=(r[1]-p.cy)/p.R;
-
-    if(x*x+y*y<=1+1e-9){
-     P.push([x,y]);
-     w.push(r[2]);
-    }
-   });
+  function project(x,y,z){
+    const xr=(x-x0)/(x1-x0||1)*2-1;
+    const yr=(y-y0)/(y1-y0||1)*2-1;
+    const zr=(z-zc)/(span||1);
+    // Unit cube coords ~ [-1,1]
+    const X=ca*xr - sa*yr;
+    const Y=sa*xr + ca*yr;
+    const Z=zr*1.2;
+    // Rotate by elevation
+    const sx=X;
+    const sy=ce*Y - se*Z;
+    return [sx*pScale + (w+mL-mR)/2, (h-mT-mB)/2 - sy*pScale + mT*0.2];
   }
 
-  const A=P.map(p=>row(p[0],p[1],N));
-  const c=fitZ(A,w,N);
+  // Precompute grid points
+  const step=Math.max(1,Math.round(NG/60)); // subsample for perf
+  const pts=[]; // {x,y,z,c}
+  for(let gy=0; gy<NG; gy+=step){
+    for(let gx=0; gx<NG; gx+=step){
+      const v=grid.Wg[gy*NG+gx];
+      if(!isFinite(v)){pts.push(null);continue;}
+      const x = x0 + (x1-x0)*(gx/(NG-1));
+      const y = y0 + (y1-y0)*(gy/(NG-1));
+      pts.push({x,y,z:v, gx:Math.floor(gx/step),gy:Math.floor(gy/step)});
+    }
+  }
+  const gcols=Math.ceil(NG/step);
+  // Draw quads back-to-front (painter's algorithm)
+  const quads=[];
+  for(let gy=0;gy<gcols-1;gy++){
+    for(let gx=0;gx<gcols-1;gx++){
+      const p00=pts[gy*gcols+gx], p10=pts[gy*gcols+gx+1];
+      const p01=pts[(gy+1)*gcols+gx], p11=pts[(gy+1)*gcols+gx+1];
+      if(!p00||!p10||!p01||!p11) continue;
+      const zavg=(p00.z+p10.z+p01.z+p11.z)/4;
+      quads.push({p00,p10,p01,p11,zavg});
+    }
+  }
+  quads.sort((a,b)=>b.zavg-a.zavg); // far first? adjust
 
-  let fv=A.map(a=>a.reduce((s,v,k)=>s+v*c[k],0));
-  const rv=w.map((v,i)=>v-fv[i]);
-  const used=c.slice();
+  // Actually painter: draw far (depth small in view) first. Depth = projected Y (higher on screen = farther)
+  // We'll sort by y-projection: farther = small depth on sorting. Simple approximation:
+  for(const q of quads){
+    const v=q.zavg;
+    const t=(v-lo)/span;
+    const [r,g,b]=turboRGB(t);
+    // shaded by simple lighting
+    const shade=0.85;
+    ctx.fillStyle=`rgb(${Math.round(r*shade)},${Math.round(g*shade)},${Math.round(b*shade)})`;
+    const P=(p)=>project(p.x,p.y,p.z);
+    const A=P(q.p00), B=P(q.p10), C=P(q.p11), D=P(q.p01);
+    ctx.beginPath();
+    ctx.moveTo(A[0],A[1]);ctx.lineTo(B[0],B[1]);ctx.lineTo(C[0],C[1]);ctx.lineTo(D[0],D[1]);
+    ctx.closePath();ctx.fill();
+  }
 
-  let S;
+  // Colorbar
+  const cbX=w-mR+10, cbW=14, cbY=mT, cbH=h-mT-mB;
+  for(let iy=0;iy<cbH;iy++){
+    const t=1-iy/(cbH-1);
+    const [r,g,b]=turboRGB(t);
+    ctx.fillStyle=`rgb(${r},${g},${b})`;
+    ctx.fillRect(cbX,cbY+iy,cbW,1);
+  }
+  ctx.strokeStyle='#333';ctx.strokeRect(cbX,cbY,cbW,cbH);
+  ctx.fillStyle='#222';ctx.font='9px sans-serif';ctx.textAlign='left';
+  for(let i=0;i<=4;i++){
+    const v=lo+(hi-lo)*i/4;
+    const py=cbY+cbH-(i/4)*(cbH-1);
+    ctx.fillText(v.toFixed(3), cbX+cbW+3, py+3);
+  }
+  ctx.restore();
+}
 
+/** Scatter map colored by value (for lab data). */
+function drawScatterMap(cv,x,y,v,title,cmap,extras){
+  const {ctx,w,h}=fitCanvas(cv);
+  ctx.save();ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);
+  const mL=42,mR=64,mT=24,mB=30;
+  const pw=w-mL-mR, ph=h-mT-mB;
+  const N=x.length;
+  const [lo,hi]=colorLimits(v);
+  const span=hi-lo||1;
+  let xmin=Infinity,xmax=-Infinity,ymin=Infinity,ymax=-Infinity;
+  for(let i=0;i<N;i++){if(x[i]<xmin)xmin=x[i];if(x[i]>xmax)xmax=x[i];if(y[i]<ymin)ymin=y[i];if(y[i]>ymax)ymax=y[i];}
+  const xr=xmax-xmin||1, yr=ymax-ymin||1;
+  const sc=Math.min(pw/xr, ph/yr);
+  const xCenter=(xmin+xmax)/2, yCenter=(ymin+ymax)/2;
+
+  function px(xx){return mL+pw/2+(xx-xCenter)*sc;}
+  function py(yy){return mT+ph/2-(yy-yCenter)*sc;}
+
+  for(let i=0;i<N;i++){
+    const t=(v[i]-lo)/span;
+    const [r,g,b]=turboRGB(t);
+    ctx.fillStyle=`rgb(${r},${g},${b})`;
+    ctx.beginPath();ctx.arc(px(x[i]),py(y[i]),1.4,0,2*Math.PI);ctx.fill();
+  }
+
+  ctx.strokeStyle='#333';ctx.strokeRect(mL,mT,pw,ph);
+  ctx.fillStyle='#222';ctx.font='9px sans-serif';ctx.textAlign='center';
+  ctx.fillText('x (mm)', mL+pw/2, h-10);
+  ctx.save();ctx.translate(12,mT+ph/2);ctx.rotate(-Math.PI/2);ctx.fillText('y (mm)',0,0);ctx.restore();
+  ctx.font='bold 10px sans-serif';ctx.fillText(title, mL+pw/2, 14);
+
+  // Colorbar
+  const cbX=mL+pw+6, cbW=14, cbY=mT, cbH=ph;
+  for(let iy=0;iy<cbH;iy++){
+    const t=1-iy/(cbH-1);
+    const [r,g,b]=turboRGB(t);
+    ctx.fillStyle=`rgb(${r},${g},${b})`;
+    ctx.fillRect(cbX,cbY+iy,cbW,1);
+  }
+  ctx.strokeStyle='#333';ctx.strokeRect(cbX,cbY,cbW,cbH);
+  ctx.fillStyle='#222';ctx.font='8px sans-serif';ctx.textAlign='left';
+  for(let i=0;i<=4;i++){
+    const vv=lo+(hi-lo)*i/4;
+    const pyv=cbY+cbH-(i/4)*(cbH-1);
+    ctx.fillText(vv.toFixed(2), cbX+cbW+2, pyv+3);
+  }
+  ctx.restore();
+}
+
+function drawMaskedErrorMap(cv,x,y,err,maskRadius){
+  const {ctx,w,h}=fitCanvas(cv);
+  ctx.save();ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);
+  const mL=42,mR=64,mT=24,mB=30;
+  const pw=w-mL-mR, ph=h-mT-mB;
+  const N=x.length;
+  const m=[];
+  let kept=0;
+  for(let i=0;i<N;i++) if(Math.hypot(x[i],y[i])<=maskRadius){m.push(i);kept++;}
+  if(!m.length){ctx.restore();return;}
+  const vals=m.map(i=>err[i]);
+  const [lo,hi]=colorLimits(vals);
+  const span=hi-lo||1;
+  let xmin=Infinity,xmax=-Infinity,ymin=Infinity,ymax=-Infinity;
+  for(const i of m){if(x[i]<xmin)xmin=x[i];if(x[i]>xmax)xmax=x[i];if(y[i]<ymin)ymin=y[i];if(y[i]>ymax)ymax=y[i];}
+  const xr=xmax-xmin||maskRadius*2||1, yr=ymax-ymin||maskRadius*2||1;
+  const sc=Math.min(pw/xr, ph/yr);
+  const xCenter=(xmin+xmax)/2, yCenter=(ymin+ymax)/2;
+  function px(xx){return mL+pw/2+(xx-xCenter)*sc;}
+  function py(yy){return mT+ph/2-(yy-yCenter)*sc;}
+  for(const i of m){
+    const t=(err[i]-lo)/span;
+    const [r,g,b]=turboRGB(t);
+    ctx.fillStyle=`rgb(${r},${g},${b})`;
+    ctx.beginPath();ctx.arc(px(x[i]),py(y[i]),1.6,0,2*Math.PI);ctx.fill();
+  }
+  ctx.strokeStyle='#333';ctx.strokeRect(mL,mT,pw,ph);
+  ctx.fillStyle='#222';ctx.font='9px sans-serif';ctx.textAlign='center';
+  ctx.fillText('x (mm)', mL+pw/2, h-10);
+  ctx.save();ctx.translate(12,mT+ph/2);ctx.rotate(-Math.PI/2);ctx.fillText('y (mm)',0,0);ctx.restore();
+  ctx.font='bold 10px sans-serif';
+  ctx.fillText(`Masked form error (${kept} pts, ${maskRadius.toFixed(2)} mm)`, mL+pw/2, 14);
+  const cbX=mL+pw+6, cbW=14, cbY=mT, cbH=ph;
+  for(let iy=0;iy<cbH;iy++){
+    const t=1-iy/(cbH-1);
+    const [r,g,b]=turboRGB(t);
+    ctx.fillStyle=`rgb(${r},${g},${b})`;
+    ctx.fillRect(cbX,cbY+iy,cbW,1);
+  }
+  ctx.strokeStyle='#333';ctx.strokeRect(cbX,cbY,cbW,cbH);
+  ctx.fillStyle='#222';ctx.font='8px sans-serif';ctx.textAlign='left';
+  for(let i=0;i<=4;i++){
+    const vv=lo+(hi-lo)*i/4;
+    const pyv=cbY+cbH-(i/4)*(cbH-1);
+    ctx.fillText(vv.toFixed(2), cbX+cbW+2, pyv+3);
+  }
+  ctx.restore();
+}
+
+function GroupEdges(nterms){
+  const allEdges=[-0.5,0.5,3.5,8.5,15.5,24.5,35.5];
+  const allCutoffs=[1,4,9,16,25,36];
+  const allNames=['Tilt/Focus','Primary','Secondary','3rd','4th'];
+  let nLabeled=0;
+  for(let i=1;i<allCutoffs.length;i++) if(allCutoffs[i]<=nterms) nLabeled++;
+  if(nLabeled<1) nLabeled=1;
+  let edges=allEdges.slice(0, Math.min(nLabeled+2, allEdges.length));
+  edges[edges.length-1]=nterms-0.5;
+  const names=allNames.slice(0, Math.min(nLabeled, allNames.length));
+  return {edges, names};
+}
+
+/** Vertical-bar coefficient chart with group shading. */
+function drawCoeffBars(cv, coeffs, nterms, unit, title){
+  const {ctx,w,h}=fitCanvas(cv);
+  ctx.save();ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);
+  const mL=60,mR=14,mT=30,mB=45;
+  const pw=w-mL-mR, ph=h-mT-mB;
+
+  if(!coeffs||coeffs.length===0) coeffs=new Array(nterms).fill(0);
+
+  let lo=Infinity,hi=-Infinity;
+  for(let i=0;i<nterms;i++){const v=coeffs[i]; if(v<lo)lo=v; if(v>hi)hi=v;}
+  lo=Math.min(lo,0); hi=Math.max(hi,0);
+  let span=hi-lo;
+  if(span<1e-3){lo=-0.1;hi=0.1;span=0.2;}
+  const yl=[lo-0.08*span, hi+0.18*span];
+
+  function ypx(v){return mT+(yl[1]-v)/(yl[1]-yl[0])*ph;}
+  const barW=pw/nterms;
+  function xterm(k){return mL+(k+0.5)*barW;}
+
+  // Group shading and boundaries
+  const {edges,names}=GroupEdges(nterms);
+  function edgePx(e){return mL+(e+0.5)*barW;}
+  for(let k=1;k<edges.length-1;k+=2){
+    ctx.fillStyle='#ebedf6';
+    ctx.fillRect(edgePx(edges[k]), mT, edgePx(edges[k+1])-edgePx(edges[k]), ph);
+  }
+  for(let k=1;k<edges.length-1;k++){
+    ctx.strokeStyle='#8c8c99';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(edgePx(edges[k]),mT);ctx.lineTo(edgePx(edges[k]),mT+ph);ctx.stroke();
+  }
+
+  // Y gridlines
+  ctx.strokeStyle='#e0e0e0';
+  for(let i=0;i<=4;i++){
+    const v=yl[0]+(yl[1]-yl[0])*i/4;
+    const py=ypx(v);
+    ctx.beginPath();ctx.moveTo(mL,py);ctx.lineTo(mL+pw,py);ctx.stroke();
+  }
+  // Zero line
+  ctx.strokeStyle='#111';
+  ctx.beginPath();ctx.moveTo(mL,ypx(0));ctx.lineTo(mL+pw,ypx(0));ctx.stroke();
+
+  // Bars
+  const y0=ypx(0);
+  for(let k=0;k<nterms;k++){
+    const v=coeffs[k];
+    if(!isFinite(v)) continue;
+    const yv=ypx(v);
+    ctx.fillStyle='#1c9c66';
+    const x=mL+(k+0.15)*barW;
+    const bw=barW*0.7;
+    if(v>=0) ctx.fillRect(x,yv,bw,y0-yv);
+    else ctx.fillRect(x,y0,bw,yv-y0);
+  }
+
+  // Group names
+  ctx.fillStyle='#40404d';ctx.font='8px sans-serif';ctx.textAlign='center';
+  for(let g=0;g<names.length;g++){
+    const gx=(edgePx(edges[g+1])+edgePx(edges[g+2]))/2;
+    ctx.fillText(names[g], gx, mT+12);
+  }
+
+  // X labels
+  ctx.fillStyle='#111';ctx.font='7px sans-serif';
+  for(let k=0;k<nterms;k++) ctx.fillText('Z'+k, xterm(k), mT+ph+12);
+
+  // Y labels
+  ctx.fillStyle='#111';ctx.font='9px sans-serif';ctx.textAlign='right';
+  for(let i=0;i<=4;i++){
+    const v=yl[0]+(yl[1]-yl[0])*i/4;
+    ctx.fillText(v.toFixed(2), mL-4, ypx(v)+3);
+  }
+  // Axis title
+  ctx.save();ctx.translate(15,mT+ph/2);ctx.rotate(-Math.PI/2);ctx.textAlign='center';
+  ctx.fillText(`Coefficient (${unit})`,0,0);ctx.restore();
+  // Main title
+  ctx.fillStyle='#111';ctx.font='bold 10px sans-serif';ctx.textAlign='center';
+  ctx.fillText(title, w/2, 16);
+  // Box
+  ctx.strokeStyle='#333';ctx.strokeRect(mL,mT,pw,ph);
+  ctx.restore();
+}
+
+function drawErrorVsRadius(cv, r, err, mask, det, title){
+  const {ctx,w,h}=fitCanvas(cv);
+  ctx.save();ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);
+  const mL=60,mR=20,mT=28,mB=38;
+  const pw=w-mL-mR, ph=h-mT-mB;
+  const N=r.length;
+  let xmin=0,xmax=0,ymin=Infinity,ymax=-Infinity;
+  for(let i=0;i<N;i++){
+    if(r[i]>xmax)xmax=r[i];
+    if(err[i]<ymin)ymin=err[i];if(err[i]>ymax)ymax=err[i];
+  }
+  if(xmax<=0) xmax=1;
+  const yspan=ymax-ymin||1;
+  const yl=[ymin-0.05*yspan, ymax+0.05*yspan];
+  function px(xx){return mL+(xx-0)/(xmax)*pw;}
+  function py(yy){return mT+(yl[1]-yy)/(yl[1]-yl[0])*ph;}
+
+  // Shade masked region
+  const shadeX=px(mask);
+  ctx.fillStyle='rgba(255,204,204,0.6)';
+  ctx.fillRect(shadeX, mT, mL+pw-shadeX, ph);
+
+  // Points
+  ctx.fillStyle='#2973cc';
+  for(let i=0;i<N;i++){
+    ctx.beginPath();ctx.arc(px(r[i]),py(err[i]),1.3,0,2*Math.PI);ctx.fill();
+  }
+  // Mask line (red)
+  ctx.strokeStyle='#cc2626';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(shadeX,mT);ctx.lineTo(shadeX,mT+ph);ctx.stroke();
+  // Detected (green dotted)
+  if(isFinite(det)){
+    ctx.strokeStyle='#1c9c66';ctx.setLineDash([5,4]);ctx.lineWidth=2;
+    const dx=px(det);
+    ctx.beginPath();ctx.moveTo(dx,mT);ctx.lineTo(dx,mT+ph);ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  // Axes
+  ctx.strokeStyle='#333';ctx.strokeRect(mL,mT,pw,ph);
+  ctx.fillStyle='#111';ctx.font='9px sans-serif';ctx.textAlign='center';
+  ctx.fillText('Radius (mm)',mL+pw/2,h-10);
+  ctx.save();ctx.translate(14,mT+ph/2);ctx.rotate(-Math.PI/2);
+  ctx.fillText('Form error (µm)',0,0);ctx.restore();
+  ctx.font='bold 10px sans-serif';ctx.fillText(title||'Form error vs. radius',mL+pw/2,16);
+  // Y ticks
+  ctx.textAlign='right';ctx.font='9px';
+  for(let i=0;i<=4;i++){
+    const v=yl[0]+(yl[1]-yl[0])*i/4;
+    ctx.fillText(v.toFixed(1), mL-4, py(v)+3);
+  }
+  ctx.restore();
+}
+
+function drawFitMM(cv, grid, R, titles){
+  const {ctx,w,h}=fitCanvas(cv);
+  ctx.save();ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);
+  const mL=42,mR=64,mT=28,mB=30;
+  const pw=w-mL-mR, ph=h-mT-mB;
+  const NG=grid.NG;
+  const off=document.createElement('canvas'); off.width=NG; off.height=NG;
+  const octx=off.getContext('2d'); const img=octx.createImageData(NG,NG);
+  let lo=Infinity,hi=-Infinity;
+  for(let i=0;i<NG*NG;i++){const v=grid.Wg[i];if(isFinite(v)){if(v<lo)lo=v;if(v>hi)hi=v;}}
+  if(lo===Infinity){lo=0;hi=1;}
+  const span=hi-lo||1;
+  for(let i=0;i<NG*NG;i++){
+    const v=grid.Wg[i]; const off4=i*4;
+    if(!isFinite(v)){img.data[off4+3]=0;continue;}
+    const [r,g,b]=turboRGB((v-lo)/span);
+    img.data[off4]=r;img.data[off4+1]=g;img.data[off4+2]=b;img.data[off4+3]=255;
+  }
+  octx.putImageData(img,0,0);
+  ctx.imageSmoothingEnabled=false;
+  ctx.save();
+  ctx.translate(mL,mT);
+  ctx.scale(pw/NG, -ph/NG);
+  ctx.translate(0,-NG);
+  ctx.drawImage(off,0,0);
+  ctx.restore();
+
+  ctx.strokeStyle='#333';ctx.strokeRect(mL,mT,pw,ph);
+  ctx.fillStyle='#111';ctx.font='9px sans-serif';ctx.textAlign='center';
+  ctx.fillText('x (mm)', mL+pw/2, h-10);
+  ctx.save();ctx.translate(12,mT+ph/2);ctx.rotate(-Math.PI/2);ctx.fillText('y (mm)',0,0);ctx.restore();
+  ctx.font='bold 9px sans-serif';
+  if(titles) ctx.fillText(titles[0], w/2, 14);
+  if(titles&&titles[1]){ctx.font='9px sans-serif';ctx.fillText(titles[1], w/2, 24);}
+
+  // Colorbar
+  const cbX=mL+pw+6, cbW=14, cbY=mT, cbH=ph;
+  for(let iy=0;iy<cbH;iy++){
+    const t=1-iy/(cbH-1);
+    const [r,g,b]=turboRGB(t);
+    ctx.fillStyle=`rgb(${r},${g},${b})`;
+    ctx.fillRect(cbX,cbY+iy,cbW,1);
+  }
+  ctx.strokeStyle='#333';ctx.strokeRect(cbX,cbY,cbW,cbH);
+  ctx.restore();
+}
+
+/* ==========================================================================
+   9. UI HELPERS AND UNIT HANDLING
+   ========================================================================== */
+function UnitName(){
   if(isLab){
-   if(ptt){
-    used[0]=used[1]=used[2]=0;
-    const pt=P.map(p=>c[0]+c[1]*p[0]+c[2]*p[1]);
-    const W=w.map((v,i)=>v-pt[i]);
-    fv=fv.map((v,i)=>v-pt[i]);
-
-    const Wg=[];
-    for(let i=-100;i<=100;i++){
-     for(let j=-100;j<=100;j++){
-      const x=i/100,y=j/100;
-      if(x*x+y*y<=1+1e-9)
-       Wg.push(evalZ(used,x,y));
-     }
-    }
-
-    const sst=W.reduce((q,v)=>q+(v-mean(W))**2,0);
-
-    S={
-     pvIn:pv(W),
-     rmsIn:rms(W),
-     pvFit:pv(Wg),
-     rmsFit:Math.sqrt(mean(Wg.map(v=>v*v))),
-     r2:1-rv.reduce((q,v)=>q+v*v,0)/Math.max(sst,2.2e-16)
-    };
-
-    res={};
-    res._labWorking=W;
-    res._labGrid=Wg;
-    res._labSST=sst;
-    res._labRv=rv;
-    res._labFv=fv;
-    res._labW=w;
-   }else{
-    const W=w;
-    const Wg=[];
-    for(let i=-100;i<=100;i++){
-     for(let j=-100;j<=100;j++){
-      const x=i/100,y=j/100;
-      if(x*x+y*y<=1+1e-9)
-       Wg.push(evalZ(used,x,y));
-     }
-    }
-
-    const sst=W.reduce((q,v)=>q+(v-mean(W))**2,0);
-
-    S={
-     pvIn:pv(W),
-     rmsIn:rms(W),
-     pvFit:pv(Wg),
-     rmsFit:rms(Wg),
-     r2:1-rv.reduce((q,v)=>q+v*v,0)/Math.max(sst,2.2e-16)
-    };
-   }
-
-  }else{
-   const sst=w.reduce((q,v)=>q+(v-mean(w))**2,0);
-
-   S={
-    pvIn:pv(w),
-    rmsIn:rms(w),
-    pvFit:pv(fv),
-    rmsFit:rms(fv),
-    r2:sst>1e-12
-     ?1-rv.reduce((q,v)=>q+v*v,0)/sst
-     :1
-   };
+    if($('#lab-unit-switch').value==='waves') return 'waves';
+    return 'µm';
   }
+  return 'waves';
+}
 
-  S.pvRes=pv(rv);
-  S.rmsRes=rms(rv);
+function LabUnitScale(){
+  if($('#lab-unit-switch').value==='waves') return parseFloat($('#wavelength-field').value)/1000;
+  return 1;
+}
 
-  res={
-   P,w:isLab&&ptt?res._labWorking:w,
-   fv,rv,c,used,truth,N,total,src,info,simLines,S,unit,isLab,
-   lab:isLab?{
-    x:lab.x,y:lab.y,z:lab.z,r:lab.r,
-    err:lab.err_um,mask
-   }:null,
-   date:new Date().toLocaleDateString('en-US',{
-    year:'numeric',month:'long',day:'numeric'
-   })
+function setStatus(msg, kind){
+  const el=$('#status');
+  el.textContent=msg;
+  el.className='';
+  if(kind==='ok') el.classList.add('ok');
+  else if(kind==='error') el.classList.add('error');
+  else if(kind==='info') el.classList.add('info');
+}
+
+function setProgress(frac){
+  const fill=$('#progress>div');
+  if(frac<=0) fill.style.width='0%';
+  else fill.style.width=Math.round(Math.min(frac,0.999)*100)+'%';
+}
+
+function updateUnits(){
+  const u=UnitName();
+  const names=['INPUT P-V','INPUT RMS','FIT P-V','FIT RMS','RESIDUAL P-V','RESIDUAL RMS'];
+  const ids=['card-inpv','card-inrms','card-fitpv','card-fitrms','card-respv','card-resrms'];
+  for(let i=0;i<6;i++){
+    document.querySelector('#'+ids[i]).parentElement.querySelector('.cap').textContent=names[i]+' ('+u+')';
+  }
+  const thead=$('#coeff-table thead tr');
+  if(isLab){
+    thead.innerHTML='<th>Term</th><th>Description</th><th>Fitted ('+u+')</th><th>Used ('+u+')</th>';
+  } else {
+    thead.innerHTML='<th>Term</th><th>Description</th><th>Fitted (waves)</th><th>True (waves)</th>';
+  }
+}
+
+function setPupilEnable(){
+  const on=!$('#auto-pupil').checked;
+  $('#cx-field').disabled=!on;
+  $('#cy-field').disabled=!on;
+  $('#rad-field').disabled=!on;
+}
+
+/* ==========================================================================
+   10. PUPIL / POINT EXTRACTION
+   ========================================================================== */
+function PupilValues(){
+  if(isSim) return {cx:0,cy:0,R:1};
+  if(isLab) return {cx:0,cy:0,R:parseFloat($('#mask-field').value)};
+  return {cx:parseFloat($('#cx-field').value),cy:parseFloat($('#cy-field').value),R:parseFloat($('#rad-field').value)};
+}
+function PupilPoints(){
+  const {cx,cy,R}=PupilValues();
+  const xn=[],yn=[],w=[];
+  for(let i=0;i<Xd.length;i++){
+    const x=(Xd[i]-cx)/R, y=(Yd[i]-cy)/R;
+    if(Math.hypot(x,y)<=1+1e-9){xn.push(x);yn.push(y);w.push(Wd[i]);}
+  }
+  return {xn,yn,w};
+}
+
+/* ==========================================================================
+   11. MAIN FLOW: REFRESH, FIT, DRAW
+   ========================================================================== */
+function resetOutputs(){
+  maps={}; result=null;
+  document.querySelector('[data-tab="report-tab"]').style.display='none';
+  setProgress(0);
+  const ctxI=$('#ax-input').getContext('2d');ctxI.clearRect(0,0,$('#ax-input').width,$('#ax-input').height);
+  const ctxF=$('#ax-fit').getContext('2d');ctxF.clearRect(0,0,$('#ax-fit').width,$('#ax-fit').height);
+  const ctxR=$('#ax-resid').getContext('2d');ctxR.clearRect(0,0,$('#ax-resid').width,$('#ax-resid').height);
+  // Clear coefficient table
+  const tbody=$('#coeff-table tbody'); tbody.innerHTML='';
+  for(let k=0;k<NTERMS;k++){
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>Z${k}</td><td>${ZERNIKE_NAMES[k]}</td><td></td><td></td>`;
+    tbody.appendChild(tr);
+  }
+  drawCoeffBars($('#bar-chart'), null, NTERMS, UnitName(), 'Zernike coefficients');
+  updateUnits();
+  $('#dominant').textContent='';
+  ['card-inpv','card-inrms','card-fitpv','card-fitrms','card-respv','card-resrms','card-r2'].forEach(id=>{
+    $('#'+id).textContent='--';
+  });
+}
+
+function refreshInput(){
+  let note='';
+  if(!isSim && !isLab && $('#auto-pupil').checked){
+    const {cx,cy,R,shape}=AutoPupil(Xd,Yd);
+    $('#cx-field').value=cx.toFixed(4);
+    $('#cy-field').value=cy.toFixed(4);
+    $('#rad-field').value=R.toFixed(4);
+    if(shape==='rectangle') note='\nRectangular data: using the inscribed circle.';
+  }
+  resetOutputs();
+  $('#card-source').textContent=srcName||'--';
+
+  const {xn,yn,w}=PupilPoints();
+  if(w.length<NTERMS){
+    setStatus(`Only ${w.length} data points are inside the pupil. Check the center and radius.`,'error');
+    return;
+  }
+  maps.in=gridForDisplay(xn,yn,w);
+  maps.unit=UnitName();
+  drawMaps();
+  setStatus(`Loaded: ${srcName}\n${w.length} of ${Wd.length} points inside pupil.${note}`,'info');
+}
+
+function drawMaps(){
+  if(!maps.in) return;
+  const is3D=$('#view-switch').value==='3D';
+  const cvI=$('#ax-input'),cvF=$('#ax-fit'),cvR=$('#ax-resid');
+  const unit=maps.unit;
+  if(!maps.fit){
+    if(is3D) drawMap3D(cvI, maps.in, 'Input ('+unit+')', unit, colorLimits(Array.from(maps.in.Wg).filter(isFinite)), null, null);
+    else     drawMap2D(cvI, maps.in, 'Input ('+unit+')', unit, colorLimits(Array.from(maps.in.Wg).filter(isFinite)), null, null);
+    // Clear others
+    [cvF,cvR].forEach(cv=>{const {ctx,w,h}=fitCanvas(cv);ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);});
+    return;
+  }
+  const allVals=Array.from(maps.in.Wg).filter(isFinite).concat(Array.from(maps.fit.Wg).filter(isFinite));
+  const lims=colorLimits(allVals);
+  const residVals=Array.from(maps.resid.Wg).filter(isFinite);
+  let rmax=0; for(const v of residVals) rmax=Math.max(rmax,Math.abs(v));
+  rmax=Math.max(rmax,1e-3);
+  const residLims=[-rmax, rmax];
+  const rstats=maps.residStats||[0,0];
+
+  const draw1=(cv,g,title,cl)=>{
+    if(is3D) drawMap3D(cv,g,title,unit,cl,null,null);
+    else     drawMap2D(cv,g,title,unit,cl,null,null);
   };
-
-  render();
-
-  $('pdf').disabled=false;
-  $('csv').disabled=false;
-  $('png').disabled=false;
-
-  setStatus(
-   `Fit complete (${P.length} points). ${fitZ.condition>100?'Warning: pupil coverage is poor; coefficients may be unreliable. ':''}Report tab is ready.`,
-   fitZ.condition>100?'err':'ok'
-  );
-
- }catch(e){
-  setStatus(e.message,'err');
- }
-};
-
-// ---- Results rendering ----
-
-function stats(){
- const S=res.S,u=res.unit;
- return[
-  [`Input P-V (${u})`,S.pvIn],
-  [`Input RMS (${u})`,S.rmsIn],
-  [`Fit P-V (${u})`,S.pvFit],
-  [`Fit RMS (${u})`,S.rmsFit],
-  [`Residual P-V (${u})`,S.pvRes],
-  [`Residual RMS (${u})`,S.rmsRes]
- ];
+  draw1(cvI, maps.in, 'Input ('+unit+')', lims);
+  draw1(cvF, maps.fit, 'Zernike Fit ('+unit+')', lims);
+  // Residual title with P-V/RMS
+  const rtitle = `Residual (${unit})  P-V ${rstats[0].toFixed(3)} RMS ${rstats[1].toFixed(3)}`;
+  draw1(cvR, maps.resid, rtitle, residLims);
 }
 
-const COL=['#2872c8','#2872c8','#1d9b6c','#1d9b6c','#d9731c','#d9731c'];
-
-function render(){
- if(!res)return;
-
- const r=res;
- const u=r.unit;
-
- maps([$('m0'),$('m1'),$('m2')],$('view').value==='3');
-
- $('rotHint').hidden=$('view').value!=='3';
-
- $('tbl').innerHTML=
-  '<tr><th>Term</th><th>Name</th><th class="r">Coefficient</th></tr>'+
-  r.c.map((v,i)=>`<tr>
-   <td>Z${i}</td>
-   <td>${NAMES[i]}</td>
-   <td class="r">${v.toFixed(6)}</td>
-  </tr>`).join('');
-
- $('cards').innerHTML=stats().map(s=>
-  `<div class="card"><small>${s[0]}</small><b>${s[1].toFixed(4)}</b></div>`
- ).join('');
-
- vbars($('bars'),r.c,u);
-
- buildReport();
-}
-
-// ---- Map gridding and rendering ----
-
-function gridify(P,z){
- const n=61;
- const values=Array.from({length:n},()=>Array(n).fill(NaN));
-
- if(!P||!P.length||!z||P.length!==z.length)
-  throw new Error('Cannot create map: coordinate and value arrays are empty or mismatched.');
-
- const stride=Math.max(1,Math.ceil(P.length/7000));
- const pts=[];
-
- for(let i=0;i<P.length;i+=stride){
-  const x=+P[i][0],y=+P[i][1],v=+z[i];
-  if(Number.isFinite(x)&&Number.isFinite(y)&&Number.isFinite(v))
-   pts.push([x,y,v]);
- }
-
- for(let iy=0;iy<n;iy++){
-  for(let ix=0;ix<n;ix++){
-   const x=-1+2*ix/(n-1);
-   const y=-1+2*iy/(n-1);
-
-   if(x*x+y*y>1.000001)continue;
-
-   let best=[];
-
-   for(const q of pts){
-    const d=(q[0]-x)**2+(q[1]-y)**2;
-
-    if(d<1e-14){
-     best=[[0,q[2]]];
-     break;
-    }
-
-    if(best.length<8){
-     best.push([d,q[2]]);
-     best.sort((a,b)=>a[0]-b[0]);
-    }else if(d<best[best.length-1][0]){
-     best[best.length-1]=[d,q[2]];
-     best.sort((a,b)=>a[0]-b[0]);
-    }
-   }
-
-   if(best.length){
-    let a=0,b=0;
-    for(const [d,v] of best){
-     const wt=1/Math.max(d,1e-14);
-     a+=wt*v;
-     b+=wt;
-    }
-    values[iy][ix]=a/b;
-   }
+async function fitCallback(){
+  if(!Wd || !Wd.length){
+    setStatus('Load a file or set up the Simulator first.','error');
+    return;
   }
- }
+  resetOutputs();
+  try{
+    setProgress(0.1);
+    const {xn,yn,w}=PupilPoints();
+    const removePTT=isLab && $('#ptt-switch').checked;
+    const fitRes=AnalyzeFit(xn,yn,w,isLab,removePTT,NTERMS);
+    setProgress(0.4);
 
- return{n,values};
+    maps.in=gridForDisplay(xn,yn,w);
+    maps.unit=UnitName();
+    // Fit map on display grid (only inside unit circle)
+    const NG=201;
+    const xg=[],yg=[],idxin=[];
+    for(let gy=0;gy<NG;gy++){
+      const yy=-1+gy*0.01;
+      for(let gx=0;gx<NG;gx++){
+        const xx=-1+gx*0.01;
+        if(Math.hypot(xx,yy)<=1+1e-9){xg.push(xx);yg.push(yy);idxin.push(gy*NG+gx);}
+      }
+    }
+    const WfitVals=EvalZernike_Wyant(fitRes.used,xg,yg);
+    const fitGridWg=new Float64Array(NG*NG).fill(NaN);
+    for(let k=0;k<idxin.length;k++) fitGridWg[idxin[k]]=WfitVals[k];
+    maps.fit={NG, x0:-1, dx:0.01, Wg:fitGridWg};
+
+    // Residual grid
+    maps.resid=gridForDisplay(xn,yn,fitRes.rv);
+    maps.residStats=[fitRes.stats.PV_resid, fitRes.stats.RMS_resid];
+    setProgress(0.7);
+
+    drawMaps();
+    setProgress(0.85);
+
+    // Coeff table
+    const tbody=$('#coeff-table tbody'); tbody.innerHTML='';
+    const coeffs=fitRes.coeffs, used=fitRes.used;
+    for(let k=0;k<NTERMS;k++){
+      const tr=document.createElement('tr');
+      let trueVal='';
+      if(isLab) trueVal=used[k].toFixed(6);
+      else if(coeffs_true) trueVal=coeffs_true[k].toFixed(6);
+      tr.innerHTML=`<td>Z${k}</td><td>${ZERNIKE_NAMES[k]}</td><td>${coeffs[k].toFixed(6)}</td><td>${trueVal}</td>`;
+      tbody.appendChild(tr);
+    }
+
+    drawCoeffBars($('#bar-chart'), used, NTERMS, UnitName(), 'Zernike coefficients');
+
+    // Dominant
+    const magArr=Array.from(used).map(v=>Math.abs(v));
+    const order=Array.from({length:NTERMS},(_,i)=>i).sort((a,b)=>magArr[b]-magArr[a]);
+    const nTop=Math.min(3, magArr.filter(v=>v>1e-9).length);
+    let dominantText;
+    if(nTop>=1){
+      const parts=[];
+      for(let i=0;i<nTop;i++){
+        const kk=order[i];
+        parts.push(`${ZERNIKE_NAMES[kk]} (${used[kk].toPrecision(3)} ${UnitName()})`);
+      }
+      dominantText=parts.join(', ');
+    } else dominantText='none (flat fit)';
+    $('#dominant').textContent='Dominant term(s): '+dominantText;
+
+    // Lab answers
+    let labAnswers=[];
+    if(isLab){
+      const magRest=coeffs.slice(1).map(v=>Math.abs(v));
+      let idx=1; for(let i=1;i<magRest.length;i++) if(magRest[i]>magRest[idx-1]) idx=i+1;
+      let a1=`Dominant error before removing piston/tip/tilt: ${ZERNIKE_NAMES[idx]} (${coeffs[idx].toPrecision(3)} ${UnitName()})`;
+      if(idx<=3) a1+=' - a mounting tilt, removed in the next step.';
+      labAnswers=[a1, `Dominant residual terms (piston/tip/tilt removed): ${dominantText}`];
+    }
+
+    // Stat cards
+    $('#card-inpv').textContent=fitRes.stats.PV_input.toFixed(4);
+    $('#card-inrms').textContent=fitRes.stats.RMS_input.toFixed(4);
+    $('#card-fitpv').textContent=fitRes.stats.PV_fit.toFixed(4);
+    $('#card-fitrms').textContent=fitRes.stats.RMS_fit.toFixed(4);
+    $('#card-respv').textContent=fitRes.stats.PV_resid.toFixed(4);
+    $('#card-resrms').textContent=fitRes.stats.RMS_resid.toFixed(4);
+    $('#card-r2').textContent=fitRes.stats.R2.toFixed(4);
+    setProgress(1);
+
+    // Snapshot
+    const {cx,cy,R}=PupilValues();
+    result={
+      coeffs:Array.from(coeffs), coeffs_true: coeffs_true?Array.from(coeffs_true):null,
+      stats:fitRes.stats, maps, source:srcName,
+      pupil:[cx,cy,R], npts:w.length, ntotal:Wd.length,
+      simInfo:simInfo.slice(), used:Array.from(used), unit:UnitName(),
+      isLab, nterms:NTERMS, dominant:dominantText, labAnswers
+    };
+    if(isLab){
+      result.lab={x:Array.from(labRaw.x),y:Array.from(labRaw.y),z:Array.from(labRaw.z),
+        znom:Array.from(labZnom), err:Array.from(labErrUm),
+        mask:parseFloat($('#mask-field').value), det:labDet.Rraw};
+    }
+    $('#report-date').textContent='Date: '+todayStr();
+    $('#report-source').textContent='Data source: '+srcName;
+    document.querySelector('[data-tab="report-tab"]').style.display='';
+    drawLabFit();
+
+    if(fitRes.stats.condition>100){
+      setStatus('Fit done, but the data cover the pupil poorly, so coefficients may be unreliable.','error');
+    } else {
+      setStatus(`Fit complete (${w.length} points). Report tab is ready.`,'ok');
+    }
+  }catch(err){
+    resetOutputs();
+    setStatus(err.message,'error');
+  }
 }
 
-function mapColor(t){
- t=Math.max(0,Math.min(1,t));
- const stops=[
-  [0,48,18,59],
-  [.25,50,110,190],
-  [.5,35,190,160],
-  [.75,245,210,65],
-  [1,180,4,38]
- ];
-
- let k=0;
- while(k<stops.length-2&&t>stops[k+1][0])k++;
-
- const a=stops[k],b=stops[k+1];
- const f=(t-a[0])/(b[0]-a[0]);
-
- return `rgb(${Math.round(a[1]+f*(b[1]-a[1]))},${Math.round(a[2]+f*(b[2]-a[2]))},${Math.round(a[3]+f*(b[3]-a[3]))})`;
+function todayStr(){
+  const d=new Date();
+  const m=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  return `${m[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
 }
 
-// Shared 3D camera state. Pointer controls update these values.
-const VIEW={
- th:Math.PI/4,
- el:35.264*Math.PI/180
-};
+/* ==========================================================================
+   12. LAB FLOW
+   ========================================================================== */
+function drawLabTab(){
+  if(!isLab||!labRaw) return;
+  drawScatterMap($('#lab-sag'), labRaw.x, labRaw.y, labRaw.z, 'Measured sag (mm)');
+  drawScatterMap($('#lab-nom'), labRaw.x, labRaw.y, labZnom, 'Nominal sag (mm)');
+  drawScatterMap($('#lab-err'), labRaw.x, labRaw.y, labErrUm, 'Form error, no mask (µm)');
+  drawMaskedErrorMap($('#lab-mask'), labRaw.x, labRaw.y, labErrUm, parseFloat($('#mask-field').value));
+}
 
-let drag=null;
-let raf=0;
-let FAST=false;
+function drawLabFit(){
+  if(!isLab||!result) return;
+  drawCoeffBars($('#lab-coef'), result.coeffs, NTERMS, UnitName(), 'Raw coefficients (before removing piston/tip/tilt)');
+  drawFitMM($('#lab-fit'), result.maps, parseFloat($('#mask-field').value),
+    ['Fitted form error, piston/tip/tilt removed',
+     `P-V ${result.stats.PV_fit.toFixed(3)}   RMS ${result.stats.RMS_fit.toFixed(3)} ${UnitName()}`]);
+  $('#lab-answer').textContent=(result.labAnswers||[]).join('\n');
+}
 
-function drawMap(cv,grid,lo,hi,title,iso){
- const g=cv.getContext('2d');
- const W=cv.width,H=cv.height;
- const n=grid.n||grid.length;
- const V=grid.values||grid;
+function redrawCliff(){
+  if(!labRaw||!labErrUm) return;
+  const r=hypotAll(labRaw.x,labRaw.y);
+  const m=parseFloat($('#mask-field').value);
+  const view=$('#cliff-view').value;
+  let yv, ylab;
+  if(view==='Raw form error'||!labDet.res){
+    yv=labErrUm; ylab='Form error (µm)';
+  } else {
+    yv=labDet.res; ylab='Form error minus smooth fit (µm)';
+  }
+  drawErrorVsRadius($('#cliff-plot'), r, yv, m, labDet.Rraw, 'Form error vs. radius');
+  drawMaskedErrorMap($('#cliff-map'), labRaw.x, labRaw.y, labErrUm, m);
+  $('#cliff-edit').value=m.toFixed(3);
+  const slider=$('#cliff-slider');
+  slider.max=labRmax; slider.value=Math.min(Math.max(m,0),labRmax);
+  updateCliffInfo(m);
+}
 
- g.clearRect(0,0,W,H);
- g.fillStyle='#fff';
- g.fillRect(0,0,W,H);
- g.fillStyle='#17191d';
- g.font='bold 14px Arial';
- g.textAlign='center';
- g.fillText(title,W/2,20);
+function updateCliffInfo(m){
+  const r=hypotAll(labRaw.x,labRaw.y);
+  let kept=0; for(let i=0;i<r.length;i++) if(r[i]<=m) kept++;
+  $('#cliff-info').textContent=`Mask ${m.toFixed(3)} mm: ${kept} of ${r.length} points kept. Detected cliff starts near ${labDet.Rraw.toFixed(3)} mm. Release the mouse to apply the new radius.`;
+}
 
- const left=28,top=34,plotW=W-82,plotH=H-76;
- const sp=(hi-lo)||1;
+async function applyLab(){
+  if(!labRaw){
+    Xd=null;Yd=null;Wd=null;isLab=false;
+    setLabTabs(false);
+    resetOutputs();
+    setStatus('Load a lab (.opm) file first.','error');
+    return;
+  }
+  const R=parseFloat($('#roc-field').value);
+  const K=parseFloat($('#conic-field').value);
+  const A8=parseFloat($('#a8-field').value);
+  const {err_um, check_um, msg, znom}=LabFormError(labRaw,R,K,A8);
+  if(msg){
+    Xd=null;Yd=null;Wd=null;isLab=false;
+    setLabTabs(false);
+    resetOutputs();
+    setStatus(msg,'error');
+    return;
+  }
+  labZnom=znom; labErrUm=err_um;
 
- if(!iso){
-  const cellW=plotW/(n-1);
-  const cellH=plotH/(n-1);
+  let rmax=0; for(let i=0;i<labRaw.x.length;i++){const r=Math.hypot(labRaw.x[i],labRaw.y[i]);if(r>rmax)rmax=r;}
+  labRmax=rmax;
 
-  for(let y=0;y<n;y++){
-   for(let x=0;x<n;x++){
-    const v=V[y][x];
-    if(!Number.isFinite(v))continue;
+  let cap=Infinity;
+  if($('#bevel-cap').checked && parseFloat($('#partrad-field').value)>0){
+    cap=parseFloat($('#partrad-field').value)-parseFloat($('#bevel-field').value);
+  }
+  const {Rdet,Rraw,resFit}=DetectRolloffRadius(labRaw.x,labRaw.y,err_um,cap);
+  labDet={R:Rdet, Rraw, res:resFit};
 
-    g.fillStyle=mapColor((v-lo)/sp);
-    g.fillRect(
-     left+x*cellW,
-     top+(n-1-y)*cellH,
-     Math.ceil(cellW+1),
-     Math.ceil(cellH+1)
-    );
-   }
+  const autoOn=$('#auto-rolloff').checked;
+  if(autoOn){
+    $('#mask-field').value=Rdet.toFixed(3);
+    $('#mask-field').disabled=true;
+  } else {
+    $('#mask-field').disabled=false;
   }
 
-  g.strokeStyle='#333';
-  g.lineWidth=1.2;
-  g.beginPath();
-  g.arc(left+plotW/2,top+plotH/2,Math.min(plotW,plotH)/2,0,2*Math.PI);
-  g.stroke();
+  const scale=LabUnitScale();
+  Xd=labRaw.x; Yd=labRaw.y; Wd=new Float64Array(err_um.length);
+  for(let i=0;i<err_um.length;i++) Wd[i]=err_um[i]/scale;
+  coeffs_true=null; isSim=false; isLab=true; srcName=labFile;
 
- }else{
-  const cx=W*.48;
-  const base=H*.72;
-  const sx=Math.min(plotW,plotH)*.39;
-  const sy=sx*.48;
-  const sz=Math.min(90,plotH*.42)/sp;
+  simInfo=[
+    `Nominal surface: R = ${$('#roc-field').value} mm, K = ${$('#conic-field').value}, A8 = ${parseFloat($('#a8-field').value).toPrecision(3)}`,
+    `Mask radius: ${parseFloat($('#mask-field').value).toFixed(3)} mm${autoOn?' (auto-detected)':''}`,
+    `Detected cliff starts near ${Rraw.toFixed(3)} mm`,
+    `Piston/tip/tilt removed: ${$('#ptt-switch').checked?'On':'Off'}`,
+    'Form error = measured Z - nominal Z',
+    `Reported in ${UnitName()} (wavelength ${parseFloat($('#wavelength-field').value).toFixed(1)} nm)`,
+    `Difference from instrument Error column: ${check_um.toFixed(4)} um RMS`
+  ];
+  refreshInput();
+  setLabTabs(true);
+  redrawCliff();
+  drawLabTab();
+  if(check_um>0.1){
+    setStatus(`Form error differs from the instrument by ${check_um.toFixed(2)} µm RMS. Check R, K and A8.`,'error');
+  } else if(Wd.length>=NTERMS && maps.in){
+    setStatus(`Lab file loaded. Mask radius ${parseFloat($('#mask-field').value).toFixed(3)} mm${autoOn?' (auto-detected)':''}.\nMatches the instrument's Error column. Press Fit Zernikes.`,'info');
+  }
+}
 
-  const th=VIEW.th;
-  const el=VIEW.el;
+function setLabTabs(show){
+  const cliffBtn=document.querySelector('[data-otab="cliff"]');
+  const labBtn=document.querySelector('[data-otab="lab"]');
+  cliffBtn.style.display=show?'':'none';
+  labBtn.style.display=show?'':'none';
+  if(!show){
+    cliffBtn.classList.remove('active');
+    labBtn.classList.remove('active');
+    document.querySelector('[data-otab="maps"]').classList.add('active');
+    $('#maps-content').classList.add('active');
+    $('#cliff-content').classList.remove('active');
+    $('#lab-content').classList.remove('active');
+  }
+}
 
-  const project=(x,y,v)=>{
-   const xr=x*Math.cos(th)-y*Math.sin(th);
-   const yr=x*Math.sin(th)+y*Math.cos(th);
+/* ==========================================================================
+   13. SIMULATOR
+   ========================================================================== */
+function isSeidel(){return $('#mode-switch').value==='Seidel';}
+function getList(){ return isSeidel()?{use:sUse,mag:sMag}:{use:zUse,mag:zMag}; }
+function setList(use,mag,row){
+  if(isSeidel()){sUse=use;sMag=mag;selS=row;}
+  else {zUse=use;zMag=mag;selZ=row;}
+  const tbody=$('#sim-table tbody');
+  tbody.children[row].children[0].firstChild.checked=use[row];
+  tbody.children[row].children[3].firstChild.value=mag[row];
+  syncSlider();
+  applySimulator('');
+}
 
-   return[
-    cx+xr*sx*.5,
-    base-yr*sy*Math.cos(el)-(v-(lo+hi)/2)*sz
-   ];
+function fillSimTable(){
+  const tbody=$('#sim-table tbody'); tbody.innerHTML='';
+  const {ids,names}=TermLabels(isSeidel(),NTERMS);
+  const {use,mag}=getList();
+  for(let k=0;k<ids.length;k++){
+    const tr=document.createElement('tr');
+    const tdUse=document.createElement('td');
+    const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!use[k];
+    cb.addEventListener('change',()=>{
+      const {use:u,mag:m}=getList();
+      u[k]=cb.checked; if(cb.checked&&m[k]===0) m[k]=0.3;
+      if(isSeidel()){sUse=u;sMag=m;selS=k;} else {zUse=u;zMag=m;selZ=k;}
+      syncSlider(); applySimulator('');
+    });
+    tdUse.appendChild(cb);
+    const tdId=document.createElement('td');tdId.textContent=ids[k];
+    const tdName=document.createElement('td');tdName.textContent=names[k];
+    const tdMag=document.createElement('td');
+    const inp=document.createElement('input');inp.type='number';inp.value=mag[k];inp.step='0.01';
+    inp.addEventListener('change',()=>{
+      const v=parseFloat(inp.value);
+      if(isFinite(v)){
+        const {use:u,mag:m}=getList();
+        m[k]=v; u[k]=v!==0;
+        if(isSeidel()){sUse=u;sMag=m;selS=k;} else {zUse=u;zMag=m;selZ=k;}
+        cb.checked=u[k]; syncSlider(); applySimulator('');
+      }
+    });
+    tdMag.appendChild(inp);
+    tr.appendChild(tdUse);tr.appendChild(tdId);tr.appendChild(tdName);tr.appendChild(tdMag);
+    tr.addEventListener('click',(ev)=>{
+      if(ev.target.tagName!=='INPUT'){
+        if(isSeidel()) selS=k; else selZ=k;
+        syncSlider();
+      }
+    });
+    tbody.appendChild(tr);
+  }
+  syncSlider();
+}
+
+function syncSlider(){
+  const {ids,names}=TermLabels(isSeidel(),NTERMS);
+  const {mag}=getList();
+  let row=isSeidel()?selS:selZ;
+  if(row>=ids.length) row=ids.length-1;
+  if(row<0) row=0;
+  $('#sim-slider').value=Math.max(-1,Math.min(1,mag[row]));
+  $('#sim-slider-label').textContent=`Slider: ${ids[row]} ${names[row]} = ${mag[row].toFixed(3)} waves`;
+}
+
+function applySimulator(preset){
+  const {ids,names}=TermLabels(isSeidel(),NTERMS);
+  const {use,mag}=getList();
+  const n=ids.length;
+  const used=use.slice(0,n), mags=mag.slice(0,n);
+  if(!used.some(v=>v)){
+    Xd=null;Yd=null;Wd=null;coeffs_true=null;simInfo=[];isSim=false;isLab=false;srcName='';
+    setLabTabs(false);
+    resetOutputs();
+    $('#card-source').textContent='--';
+    setStatus('Check at least one term in the Simulator tab.','idle');
+    return;
+  }
+  const xArr=[],yArr=[];
+  for(let iy=0;iy<=200;iy++){
+    const yy=-1+iy*0.01;
+    for(let ix=0;ix<=200;ix++){
+      const xx=-1+ix*0.01;
+      if(Math.hypot(xx,yy)<=1+1e-9){xArr.push(xx);yArr.push(yy);}
+    }
+  }
+  Xd=new Float64Array(xArr); Yd=new Float64Array(yArr);
+  const values=used.map((u,i)=>mag*0 || mags[i]*(u?1:0));
+
+  if(isSeidel()){
+    Wd=SeidelWavefront(values, parseFloat($('#h-field').value), Xd, Yd);
+    // Equivalent Zernike coeffs
+    const A=BuildZernikeBasis(Xd,Yd,NTERMS);
+    const sol=lstsq(A,Wd,Xd.length,NTERMS);
+    coeffs_true= sol? Array.from(sol.x) : new Array(NTERMS).fill(0);
+    srcName='Simulator (Seidel)';
+    simInfo=[`Mode: Seidel, field height h = ${$('#h-field').value}`];
+  } else {
+    coeffs_true=values.slice();
+    const A=BuildZernikeBasis(Xd,Yd,NTERMS);
+    const W=new Float64Array(Xd.length);
+    for(let i=0;i<Xd.length;i++){
+      let s=0;
+      for(let j=0;j<NTERMS;j++) s+=A[i*NTERMS+j]*values[j];
+      W[i]=s;
+    }
+    Wd=W;
+    srcName='Simulator (Zernike)';
+    simInfo=['Mode: Zernike'];
+  }
+  for(let k=0;k<n;k++){
+    if(used[k]){
+      simInfo.push(`${ids[k].padEnd(6)} ${names[k].padEnd(20)} ${mags[k].toFixed(3).padStart(8)} waves`);
+    }
+  }
+  if(preset==='Mixed + noise'){
+    const N=Randn(42);
+    for(let i=0;i<Wd.length;i++) Wd[i]+=0.02*N();
+    simInfo.push('Added: random noise, 0.02 waves RMS');
+  } else if(preset==='Mixed + higher order (beyond Z35)'){
+    const rArr=hypotAll(Xd,Yd);
+    const R12=RadialPoly(12,0,rArr);
+    for(let i=0;i<Wd.length;i++) Wd[i]+=0.05*R12[i];
+    simInfo.push('Added: 12th-order spherical, 0.05 waves');
+  }
+  if(preset) simInfo.unshift('Built-in test: '+preset);
+
+  isSim=true; isLab=false;
+  setLabTabs(false);
+  refreshInput();
+}
+
+/** Seeded normal RNG for reproducible "Mixed + noise". */
+function Randn(seed){
+  let s=seed;
+  function next(){
+    // simple LCG then Box-Muller
+    s=(s*1103515245+12345) & 0x7fffffff;
+    return s/0x7fffffff;
+  }
+  return function(){
+    const u1=Math.max(next(),1e-12), u2=next();
+    return Math.sqrt(-2*Math.log(u1))*Math.cos(2*Math.PI*u2);
   };
-
-  const cells=[];
-
-  for(let y=0;y<n-1;y++){
-   for(let x=0;x<n-1;x++){
-    const a=V[y][x];
-    const b=V[y][x+1];
-    const c=V[y+1][x+1];
-    const d=V[y+1][x];
-
-    if([a,b,c,d].every(Number.isFinite)){
-     const xx=-1+2*(x+.5)/(n-1);
-     const yy=-1+2*(y+.5)/(n-1);
-
-     const yr=xx*Math.sin(th)+yy*Math.cos(th);
-
-     cells.push({
-      x,y,
-      z:(a+b+c+d)/4,
-      depth:yr
-     });
-    }
-   }
-  }
-
-  cells.sort((a,b)=>a.depth-b.depth);
-
-  for(const q of cells){
-   const x=-1+2*q.x/(n-1);
-   const y=-1+2*q.y/(n-1);
-   const x2=-1+2*(q.x+1)/(n-1);
-   const y2=-1+2*(q.y+1)/(n-1);
-
-   const p=[
-    project(x,y,V[q.y][q.x]),
-    project(x2,y,V[q.y][q.x+1]),
-    project(x2,y2,V[q.y+1][q.x+1]),
-    project(x,y2,V[q.y+1][q.x])
-   ];
-
-   g.beginPath();
-   g.moveTo(...p[0]);
-   for(let i=1;i<4;i++)g.lineTo(...p[i]);
-   g.closePath();
-
-   g.fillStyle=mapColor((q.z-lo)/sp);
-   g.fill();
-
-   g.strokeStyle='rgba(25,35,45,.20)';
-   g.lineWidth=.35;
-   g.stroke();
-  }
- }
-
- const bx=W-35,by=top,bh=plotH;
-
- for(let i=0;i<bh;i++){
-  g.fillStyle=mapColor(1-i/Math.max(1,bh-1));
-  g.fillRect(bx,by+i,12,1);
- }
-
- g.strokeStyle='#333';
- g.strokeRect(bx,by,12,bh);
- g.fillStyle='#222';
- g.font='10px Arial';
- g.textAlign='left';
- g.fillText(hi.toPrecision(3),bx-2,by-5);
- g.fillText(lo.toPrecision(3),bx-2,by+bh+12);
-
- g.textAlign='center';
- g.font='10px Arial';
- g.fillText('Normalized pupil X / Y',W/2,H-10);
 }
 
-function turbo(t){return mapColor(t);}
-
-function cbar(g,x,y,h,lo,hi){
- for(let i=0;i<h;i++){
-  g.fillStyle=mapColor(1-i/Math.max(1,h-1));
-  g.fillRect(x,y+i,12,1);
- }
- g.strokeStyle='#333';
- g.strokeRect(x,y,12,h);
- g.fillStyle='#222';
- g.font='10px Arial';
- g.textAlign='left';
- g.fillText(hi.toPrecision(3),x+16,y+4);
- g.fillText(lo.toPrecision(3),x+16,y+h);
-}
-
-function maps(cvs,iso){
- const r=res,u=r.unit;
-
- const G=r.G||(r.G=[
-  gridify(r.P,r.w),
-  gridify(r.P,r.fv),
-  gridify(r.P,r.rv)
- ]);
-
- const finiteValues=g=>
-  (g.values||g).flat(Infinity).filter(Number.isFinite);
-
- const inputVals=finiteValues(G[0]);
- const fitVals=finiteValues(G[1]);
- const resVals=finiteValues(G[2]);
-
- if(!inputVals.length||!fitVals.length||!resVals.length)
-  throw new Error('Map rendering failed: no finite grid values.');
-
- const lo=Math.min(Math.min(...inputVals),Math.min(...fitVals));
- const hi=Math.max(Math.max(...inputVals),Math.max(...fitVals));
- const rm=Math.max(...resVals.map(Math.abs),1e-3);
-
- drawMap(cvs[0],G[0],lo,hi,`Input Wavefront (${u})`,iso);
- drawMap(cvs[1],G[1],lo,hi,`Zernike Fit (${u})`,iso);
- drawMap(cvs[2],G[2],-rm,rm,`Residual (${u})`,iso);
-}
-
-const redraw3=()=>{
- if(res&&$('view').value==='3')
-  maps([$('m0'),$('m1'),$('m2')],true);
-};
-
-$('view').onchange=()=>{
- const three=$('view').value==='3';
- $('rotHint').hidden=!three;
-
- ['m0','m1','m2'].forEach(id=>{
-  $(id).style.cursor=three?'grab':'default';
- });
-
- if(res)maps([$('m0'),$('m1'),$('m2')],three);
-};
-
-['m0','m1','m2'].forEach(id=>{
- const c=$(id);
- c.style.touchAction='none';
-
- c.onpointerdown=e=>{
-  if($('view').value!=='3'||!res)return;
-  drag={x:e.clientX,y:e.clientY};
-  c.setPointerCapture(e.pointerId);
-  c.style.cursor='grabbing';
- };
-
- c.onpointermove=e=>{
-  if(!drag)return;
-
-  VIEW.th+=(e.clientX-drag.x)*.012;
-  VIEW.el=Math.min(
-   1.5,
-   Math.max(.1,VIEW.el+(e.clientY-drag.y)*.008)
-  );
-
-  drag={x:e.clientX,y:e.clientY};
-  FAST=true;
-
-  if(!raf){
-   raf=requestAnimationFrame(()=>{
-    raf=0;
-    redraw3();
-   });
-  }
- };
-
- c.onpointerup=c.onpointercancel=()=>{
-  if(!drag)return;
-  drag=null;
-  FAST=false;
-  c.style.cursor='grab';
-  redraw3();
- };
-
- c.ondblclick=()=>{
-  VIEW.th=Math.PI/4;
-  VIEW.el=35.264*Math.PI/180;
-  redraw3();
- };
+/* ==========================================================================
+   14. EVENT WIRING
+   ========================================================================== */
+let tabBtns=document.querySelectorAll('[data-tab]');
+tabBtns.forEach(b=>{
+  b.addEventListener('click',()=>{
+    tabBtns.forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    document.querySelectorAll('#input-panel .tabcontent').forEach(c=>c.classList.remove('active'));
+    const id=b.dataset.tab;
+    if(id==='upload') $('#upload-content').classList.add('active');
+    else if(id==='sim') $('#sim-content').classList.add('active');
+    else if(id==='report-tab') $('#report-tab-content').classList.add('active');
+  });
 });
 
-// ---- Report: US Letter portrait pages ----
+let oTabBtns=document.querySelectorAll('[data-otab]');
+oTabBtns.forEach(b=>{
+  b.addEventListener('click',()=>{
+    oTabBtns.forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    document.querySelectorAll('#output-panel .ocontent').forEach(c=>c.classList.remove('active'));
+    const id=b.dataset.otab;
+    if(id==='maps') $('#maps-content').classList.add('active');
+    else if(id==='cliff'){ $('#cliff-content').classList.add('active'); redrawCliff(); }
+    else if(id==='lab'){ $('#lab-content').classList.add('active'); drawLabTab(); drawLabFit(); }
+  });
+});
 
-function tbl(){
- const r=res;
- return '<thead><tr><th>Term</th><th>Description</th><th>Fitted</th><th>Used / True</th></tr></thead><tbody>'+
-  r.c.map((v,i)=>`<tr>
-   <td>Z${i}</td>
-   <td>${NAMES[i]}</td>
-   <td>${v.toFixed(6)}</td>
-   <td>${r.isLab?r.used[i].toFixed(6):r.truth?r.truth[i].toFixed(6):'--'}</td>
-  </tr>`).join('')+
-  '</tbody>';
+$('#fit-btn').addEventListener('click',fitCallback);
+
+$('#term-menu').addEventListener('change',()=>{
+  NTERMS=parseInt($('#term-menu').value,10);
+  for(let i=NTERMS;i<36;i++){zUse[i]=false;zMag[i]=0;}
+  if(selZ>=NTERMS) selZ=NTERMS-1;
+  fillSimTable();
+  resetOutputs();
+  if(isSim) applySimulator('');
+  else if(Wd) setStatus(`Now fitting ${NTERMS} terms. Press Fit Zernikes again.`,'idle');
+});
+
+$('#view-switch').addEventListener('change',drawMaps);
+$('#auto-pupil').addEventListener('change',()=>{setPupilEnable();if(Wd&&!isSim&&!isLab) refreshInput();});
+['cx-field','cy-field','rad-field'].forEach(id=>$('#'+id).addEventListener('change',()=>{if(Wd&&!isSim&&!isLab) refreshInput();}));
+
+$('#load-file-btn').addEventListener('click', async ()=>{
+  const input=document.createElement('input');
+  input.type='file';input.accept='.mat,.csv,.txt,.opm';
+  input.onchange=async()=>{
+    const file=input.files[0]; if(!file) return;
+    const lower=file.name.toLowerCase();
+    if(lower.endsWith('.opm')){
+      const {raw,msg}=await LoadOPM(file);
+      if(msg){ setStatus(`Could not read "${file.name}". ${msg}`,'error'); return; }
+      labRaw=raw; labFile=file.name;
+      showEl($('#gen-panel'),false); showEl($('#lab-panel'),true);
+      await applyLab();
+      document.querySelector('[data-otab="cliff"]').click();
+      return;
+    }
+    const {X,Y,W,msg}=await LoadWavefrontData(file);
+    if(msg){ setStatus(`Could not read "${file.name}". ${msg}`,'error'); return; }
+    Xd=X;Yd=Y;Wd=W;
+    coeffs_true=null;simInfo=[];isSim=false;srcName=file.name;
+    isLab=false;labRaw=null;
+    showEl($('#gen-panel'),true); showEl($('#lab-panel'),false);
+    setLabTabs(false);
+    refreshInput();
+  };
+  input.click();
+});
+
+$('#auto-rolloff').addEventListener('change',async()=>{
+  const on=$('#auto-rolloff').checked;
+  $('#mask-field').disabled=on;
+  await applyLab();
+});
+
+['roc-field','conic-field','a8-field','partrad-field','bevel-field','wavelength-field','bevel-cap','ptt-switch'].forEach(id=>{
+  $('#'+id).addEventListener('change',()=>{
+    if(labRaw) applyLab();
+  });
+});
+$('#lab-unit-switch').addEventListener('change',()=>{
+  if(labRaw){ applyLab(); }
+});
+$('#mask-field').addEventListener('change',()=>{
+  if(labRaw) applyLab();
+});
+$('#open-cliff-btn').addEventListener('click',()=>{
+  document.querySelector('[data-otab="cliff"]').click();
+});
+
+// Cliff controls
+$('#cliff-edit').addEventListener('change',async()=>{
+  if(!labRaw) return;
+  const newR=Math.max(0.05,Math.min(parseFloat($('#cliff-edit').value),labRmax));
+  $('#auto-rolloff').checked=false;
+  $('#mask-field').disabled=false;
+  $('#mask-field').value=newR.toFixed(3);
+  await applyLab();
+});
+$('#cliff-slider').addEventListener('input',()=>{
+  if(!labRaw) return;
+  const newR=parseFloat($('#cliff-slider').value);
+  updateCliffInfo(newR);
+  // Cheap redraw
+  const m=newR;
+  const r=hypotAll(labRaw.x,labRaw.y);
+  let yv,ylab;
+  if($('#cliff-view').value==='Raw form error'||!labDet.res){ yv=labErrUm; ylab='Form error (µm)';}
+  else {yv=labDet.res; ylab='Form error minus smooth fit (µm)';}
+  drawErrorVsRadius($('#cliff-plot'), r, yv, m, labDet.Rraw, 'Form error vs. radius');
+});
+$('#cliff-slider').addEventListener('change',async()=>{
+  if(!labRaw) return;
+  const newR=parseFloat($('#cliff-slider').value);
+  $('#auto-rolloff').checked=false;
+  $('#mask-field').disabled=false;
+  $('#mask-field').value=newR.toFixed(3);
+  await applyLab();
+});
+$('#cliff-detect-btn').addEventListener('click',async()=>{
+  if(!labRaw) return;
+  $('#auto-rolloff').checked=true;
+  await applyLab();
+});
+$('#cliff-view').addEventListener('change',redrawCliff);
+
+// Drag on cliff plot
+const cliffCv=$('#cliff-plot');
+let cliffDragLocal=false;
+function cliffPointerX(ev){
+  const rect=cliffCv.getBoundingClientRect();
+  const xPx=ev.clientX-rect.left;
+  const mL=60,mR=20;
+  const pw=rect.width-mL-mR;
+  const fraction=(xPx-mL)/pw;
+  return Math.max(0.05,Math.min(fraction*labRmax,labRmax));
+}
+cliffCv.addEventListener('mousedown',(ev)=>{
+  if(!labRaw) return;
+  cliffDrag=true;
+  const x=cliffPointerX(ev);
+  $('#cliff-slider').value=x;
+  $('#cliff-edit').value=x.toFixed(3);
+  updateCliffInfo(x);
+  const r=hypotAll(labRaw.x,labRaw.y);
+  const yv=($('#cliff-view').value==='Raw form error'||!labDet.res)?labErrUm:labDet.res;
+  drawErrorVsRadius($('#cliff-plot'), r, yv, x, labDet.Rraw, 'Form error vs. radius');
+});
+window.addEventListener('mousemove',(ev)=>{
+  if(!cliffDrag||!labRaw) return;
+  const x=cliffPointerX(ev);
+  $('#cliff-slider').value=x;
+  $('#cliff-edit').value=x.toFixed(3);
+  updateCliffInfo(x);
+  const r=hypotAll(labRaw.x,labRaw.y);
+  const yv=($('#cliff-view').value==='Raw form error'||!labDet.res)?labErrUm:labDet.res;
+  drawErrorVsRadius($('#cliff-plot'), r, yv, x, labDet.Rraw, 'Form error vs. radius');
+});
+window.addEventListener('mouseup',async(ev)=>{
+  if(!cliffDrag||!labRaw) return;
+  cliffDrag=false;
+  const x=parseFloat($('#cliff-edit').value);
+  $('#auto-rolloff').checked=false;
+  $('#mask-field').disabled=false;
+  $('#mask-field').value=x.toFixed(3);
+  await applyLab();
+});
+
+// Simulator
+$('#preset-menu').addEventListener('change',()=>{});
+$('#load-preset-btn').addEventListener('click',()=>{
+  const c=PresetCoefficients(NTERMS);
+  zMag=new Array(36).fill(0); zUse=new Array(36).fill(false);
+  for(let k=0;k<NTERMS;k++){zMag[k]=c[k]; zUse[k]=c[k]!==0;}
+  $('#mode-switch').value='Zernike';
+  $('#h-field').disabled=true;
+  fillSimTable();
+  applySimulator($('#preset-menu').value);
+});
+$('#mode-switch').addEventListener('change',()=>{
+  $('#h-field').disabled=!isSeidel();
+  fillSimTable();
+  applySimulator('');
+});
+$('#h-field').addEventListener('change',()=>applySimulator(''));
+$('#sim-slider').addEventListener('input',()=>{
+  const row=isSeidel()?selS:selZ;
+  const v=parseFloat($('#sim-slider').value);
+  const {use,mag}=getList();
+  mag[row]=Math.round(v*1000)/1000;
+  use[row]=mag[row]!==0;
+  if(isSeidel()){sUse=use;sMag=mag;} else {zUse=use;zMag=mag;}
+  const tbody=$('#sim-table tbody');
+  tbody.children[row].children[0].firstChild.checked=use[row];
+  tbody.children[row].children[3].firstChild.value=mag[row];
+  syncSlider();
+  applySimulator('');
+});
+$('#clear-sim-btn').addEventListener('click',()=>{
+  if(isSeidel()){sUse=new Array(9).fill(false);sMag=new Array(9).fill(0);}
+  else {zUse=new Array(36).fill(false);zMag=new Array(36).fill(0);}
+  fillSimTable();
+  applySimulator('');
+});
+
+// Help button
+$('#help-btn').addEventListener('click',()=>{
+  alert('Residual = input wavefront minus the Zernike fit -- whatever the fitted terms could not explain.\n\n' +
+    'Think of it like recreating a song with a limited set of piano keys: the fit is your best recreation, and the residual is what you can still hear in the original that your recreation is missing.\n\n' +
+    'P-V (peak-to-valley): highest point minus lowest point. One bad spot moves this a lot.\n' +
+    'RMS: typical variation across the whole surface -- a steadier measure.\n' +
+    'R^2: how much of the input the fit explains, from 0 to 1. Closer to 1 is a better fit.\n\n' +
+    'A flat residual means the fit explains (almost) everything. Random speckle usually means measurement noise. A clear pattern (rings, ripples) usually means real surface structure the fitted terms could not capture -- try more terms, or check the pupil/mask settings.');
+});
+
+// Reset
+$('#reset-btn').addEventListener('click',()=>{
+  Xd=null;Yd=null;Wd=null;coeffs_true=null;simInfo=[];isSim=false;srcName='';isLab=false;
+  labRaw=null;labFile='';labZnom=null;labErrUm=null;
+  showEl($('#gen-panel'),true); showEl($('#lab-panel'),false);
+  $('#roc-field').value='-45'; $('#conic-field').value='-1'; $('#a8-field').value='2.8e-12';
+  $('#mask-field').value='24'; $('#mask-field').disabled=true; $('#ptt-switch').checked=true;
+  $('#auto-rolloff').checked=true; $('#bevel-cap').checked=false;
+  $('#partrad-field').value='24.765'; $('#bevel-field').value='0.5';
+  setLabTabs(false);
+  $('#wavelength-field').value='632.8'; $('#lab-unit-switch').value='microns';
+  NTERMS=36; $('#term-menu').value='36';
+  zUse=new Array(36).fill(false); zMag=new Array(36).fill(0);
+  sUse=new Array(9).fill(false); sMag=new Array(9).fill(0);
+  $('#mode-switch').value='Zernike'; $('#h-field').value='1'; $('#h-field').disabled=true;
+  fillSimTable();
+  $('#auto-pupil').checked=true;
+  $('#cx-field').value='0'; $('#cy-field').value='0'; $('#rad-field').value='1';
+  setPupilEnable();
+  resetOutputs();
+  $('#card-source').textContent='--';
+  setStatus('No wavefront loaded.','idle');
+});
+
+/* ==========================================================================
+   15. SAVE / LOAD SETTINGS (JSON instead of .mat, self-contained)
+   ========================================================================== */
+$('#save-settings-btn').addEventListener('click',()=>{
+  const S={
+    NTERMS,
+    AutoPupil:$('#auto-pupil').checked,
+    Cx:parseFloat($('#cx-field').value), Cy:parseFloat($('#cy-field').value),
+    Rad:parseFloat($('#rad-field').value),
+    RocR:parseFloat($('#roc-field').value), ConicK:parseFloat($('#conic-field').value),
+    A8:parseFloat($('#a8-field').value),
+    Mask:parseFloat($('#mask-field').value), Ptt:$('#ptt-switch').checked,
+    AutoRolloff:$('#auto-rolloff').checked, PartRad:parseFloat($('#partrad-field').value),
+    BevelCap:$('#bevel-cap').checked, Bevel:parseFloat($('#bevel-field').value),
+    Wavelength:parseFloat($('#wavelength-field').value), LabUnit:$('#lab-unit-switch').value,
+    Mode:$('#mode-switch').value, h:parseFloat($('#h-field').value),
+    zUse:zUse.slice(), zMag:zMag.slice(), sUse:sUse.slice(), sMag:sMag.slice(),
+    View:$('#view-switch').value,
+    Title:$('#report-title').value, Members:$('#report-members').value,
+    Xd: Xd?Array.from(Xd):null, Yd: Yd?Array.from(Yd):null, Wd: Wd?Array.from(Wd):null,
+    coeffs_true: coeffs_true?Array.from(coeffs_true):null,
+    isSim, isLab, srcName, simInfo,
+    labRaw: labRaw?{x:Array.from(labRaw.x),y:Array.from(labRaw.y),z:Array.from(labRaw.z),err:Array.from(labRaw.err),nz:Array.from(labRaw.nz)}:null,
+    labZnom: labZnom?Array.from(labZnom):null,
+    labErrUm: labErrUm?Array.from(labErrUm):null, labFile
+  };
+  downloadText(JSON.stringify(S), 'ZernikeFitter_state.json', 'application/json');
+  setStatus('Settings saved.','ok');
+});
+
+$('#load-settings-btn').addEventListener('click',()=>{
+  const input=document.createElement('input');input.type='file';input.accept='.json,.mat';
+  input.onchange=async()=>{
+    const file=input.files[0]; if(!file) return;
+    try{
+      const S=JSON.parse(await readFileAsText(file));
+      if(S.NTERMS){NTERMS=S.NTERMS; $('#term-menu').value=String(NTERMS);}
+      if(S.AutoPupil!==undefined) $('#auto-pupil').checked=S.AutoPupil;
+      if(S.Cx!==undefined) $('#cx-field').value=S.Cx;
+      if(S.Cy!==undefined) $('#cy-field').value=S.Cy;
+      if(S.Rad!==undefined) $('#rad-field').value=S.Rad;
+      setPupilEnable();
+      if(S.RocR!==undefined) $('#roc-field').value=S.RocR;
+      if(S.ConicK!==undefined) $('#conic-field').value=S.ConicK;
+      if(S.A8!==undefined) $('#a8-field').value=S.A8;
+      if(S.Mask!==undefined) $('#mask-field').value=S.Mask;
+      if(S.Ptt!==undefined) $('#ptt-switch').checked=S.Ptt;
+      if(S.AutoRolloff!==undefined) $('#auto-rolloff').checked=S.AutoRolloff;
+      if(S.PartRad!==undefined) $('#partrad-field').value=S.PartRad;
+      if(S.BevelCap!==undefined) $('#bevel-cap').checked=S.BevelCap;
+      if(S.Bevel!==undefined) $('#bevel-field').value=S.Bevel;
+      if(S.Wavelength!==undefined) $('#wavelength-field').value=S.Wavelength;
+      if(S.LabUnit!==undefined) $('#lab-unit-switch').value=S.LabUnit;
+      $('#mask-field').disabled=$('#auto-rolloff').checked;
+      if(S.Mode) $('#mode-switch').value=S.Mode;
+      if(S.h!==undefined) $('#h-field').value=S.h;
+      $('#h-field').disabled=!isSeidel();
+      if(S.zUse) zUse=S.zUse.slice();
+      if(S.zMag) zMag=S.zMag.slice();
+      if(S.sUse) sUse=S.sUse.slice();
+      if(S.sMag) sMag=S.sMag.slice();
+      fillSimTable();
+      if(S.View) $('#view-switch').value=S.View;
+      if(S.Title) $('#report-title').value=S.Title;
+      if(S.Members!==undefined) $('#report-members').value=S.Members;
+      Xd=S.Xd?new Float64Array(S.Xd):null; Yd=S.Yd?new Float64Array(S.Yd):null; Wd=S.Wd?new Float64Array(S.Wd):null;
+      coeffs_true=S.coeffs_true?new Float64Array(S.coeffs_true):null;
+      isSim=!!S.isSim; isLab=!!S.isLab;
+      srcName=S.srcName||''; simInfo=S.simInfo||[];
+      labRaw=S.labRaw?{x:new Float64Array(S.labRaw.x),y:new Float64Array(S.labRaw.y),z:new Float64Array(S.labRaw.z),err:new Float64Array(S.labRaw.err),nz:new Float64Array(S.labRaw.nz)}:null;
+      labZnom=S.labZnom?new Float64Array(S.labZnom):null;
+      labErrUm=S.labErrUm?new Float64Array(S.labErrUm):null;
+      labFile=S.labFile||'';
+
+      if(isLab){ showEl($('#gen-panel'),false); showEl($('#lab-panel'),true);}
+      else { showEl($('#gen-panel'),true); showEl($('#lab-panel'),false);}
+
+      if(isLab && labRaw){
+        await applyLab();
+        setStatus(`Loaded settings from ${file.name}. Press Fit Zernikes.`,'info');
+      } else if(Wd){
+        setLabTabs(false);
+        refreshInput();
+        setStatus(`Loaded settings from ${file.name}. Press Fit Zernikes.`,'info');
+      } else {
+        resetOutputs();
+        $('#card-source').textContent='--';
+        setStatus(`Loaded settings from ${file.name}.`,'idle');
+      }
+    }catch(err){ setStatus('Could not apply settings: '+err.message,'error'); }
+  };
+  input.click();
+});
+
+/* ==========================================================================
+   16. REPORT GENERATION
+   ========================================================================== */
+function summaryLines(res){
+  const s=res.stats;
+  const lines=[
+    ['Data source', res.source],
+    ['Points used / total', `${res.npts} / ${res.ntotal}`],
+    ['Pupil center (x, y)', `${res.pupil[0].toFixed(4)}, ${res.pupil[1].toFixed(4)}`],
+    ['Pupil radius', res.pupil[2].toFixed(4)],
+    ['Zernike terms fitted', `Wyant Z0-Z${res.nterms-1} (${res.nterms} terms)`],
+    [`Input P-V (${res.unit})`, s.PV_input.toFixed(4)],
+    [`Input RMS (${res.unit})`, s.RMS_input.toFixed(4)],
+    [`Fit P-V (${res.unit})`, s.PV_fit.toFixed(4)],
+    [`Fit RMS (${res.unit})`, s.RMS_fit.toFixed(4)],
+    [`Residual P-V (${res.unit})`, s.PV_resid.toFixed(4)],
+    [`Residual RMS (${res.unit})`, s.RMS_resid.toFixed(4)],
+    ['R^2', s.R2.toFixed(4)]
+  ];
+  if(res.dominant) lines.push(['Dominant term(s)', res.dominant]);
+  return lines;
 }
 
-function buildReport(){
- const r=res;
- if(!r)return;
-
- const u=r.unit;
- const t=$('rTitle').value||'WaveLab — Zernike Fit Report';
- const mem=$('rMem').value||'--';
- const tot=r.isLab?5:4;
-
- let n=0;
-
- const pg=(h,b)=>`
-  <div class="page">
-   <div class="ph">${h}</div>
-   <div class="pb">${b}</div>
-   <div class="pf">
-    <span>WaveLab · ${t}</span>
-    <span>Page ${++n} of ${tot}</span>
-   </div>
-  </div>`;
-
- const kv=[
-  ['Date',r.date],
-  ['Group members',mem],
-  ['Data source',r.src],
-  ['Points used / total',`${r.P.length} / ${r.total}`],
-  [r.info[0],r.info[1]],
-  [r.info[2],r.info[3]],
-  ['Zernike terms fitted',`Wyant Z0-Z${r.N-1}`]
- ].map(a=>`<span>${a[0]}</span><b>${a[1]}</b>`).join('');
-
- const rc=stats().map((s,i)=>
-  `<div style="border-color:${COL[i]}">
-   ${s[0]}
-   <b style="color:${COL[i]}">${s[1].toFixed(4)}</b>
-  </div>`
- ).join('')+
- `<div style="grid-column:3;grid-row:1/4;display:flex;flex-direction:column;justify-content:center;text-align:center;border:0">
-  Fit quality, R²
-  <b style="font-size:46px;color:#7b43b5">${r.S.r2.toFixed(4)}</b>
- </div>`;
-
- const mp=
-  '<div class="mg">'+
-  '<h4>Overhead view</h4><h4>Isometric 3D view</h4>'+
-  [0,1,2].map(k=>
-   `<canvas id="ro${k}" width="360" height="285"></canvas>
-    <canvas id="ri${k}" width="360" height="285"></canvas>`
-  ).join('')+
-  '</div>';
-
- const info=r.simLines.length
-  ?`<h3>${r.isLab?'Lab data settings':'Simulator inputs'}</h3><pre>${r.simLines.join('\n')}</pre>`
-  :'';
-
- $('report').innerHTML=
-  pg(t,`
-   <h3>Details</h3>
-   <div class="kv">${kv}</div>
-   <h3>Results</h3>
-   <div class="rc">${rc}</div>
-   ${info}
-  `)+
-  (r.isLab
-   ?pg('Lab data',`
-     <h3>Measured sag (mm)</h3>
-     <canvas id="rl1" width="720" height="400" style="width:100%"></canvas>
-     <h3>Form error vs. radius (before piston/tip/tilt removal)</h3>
-     <canvas id="rl2" width="720" height="330" style="width:100%"></canvas>
-    `)
-   :'')+
-  pg('Wavefront maps',mp)+
-  pg('Zernike coefficient chart',
-   '<canvas id="rb" width="720" height="840" style="width:100%"></canvas>'
-  )+
-  pg(`Zernike coefficients (${u})`,
-   `<table style="font-size:12.5px">
-    <colgroup>
-     <col style="width:13%">
-     <col style="width:43%">
-     <col style="width:22%">
-     <col style="width:22%">
-    </colgroup>
-    ${tbl()}
-   </table>`
-  );
-
- maps([0,1,2].map(k=>$(`ro${k}`)),false);
- maps([0,1,2].map(k=>$(`ri${k}`)),true);
- hbars($('rb'),r.used,u);
-
- if(r.isLab){
-  scat($('rl1'),r.lab.x,r.lab.y,r.lab.z);
-  plotRad($('rl2'),r.lab.r,r.lab.err,r.lab.mask);
- }
+function coeffTableHTML(res){
+  const names=ZERNIKE_NAMES;
+  let h='<table class="ct"><thead><tr><th>Term</th><th>Description</th><th>Fitted</th>';
+  h+='<th>'+(res.isLab?'Used':'True')+'</th></tr></thead><tbody>';
+  for(let k=0;k<res.nterms;k++){
+    const fitted=res.coeffs[k].toFixed(5);
+    let tru='';
+    if(res.isLab) tru=res.used[k].toFixed(5);
+    else if(res.coeffs_true) tru=res.coeffs_true[k].toFixed(5);
+    const bold=Math.abs(res.used[k])>=5e-4?' style="font-weight:bold"':'';
+    h+=`<tr${bold}><td>Z${k}</td><td>${names[k]}</td><td style="text-align:right">${fitted}</td><td style="text-align:right">${tru}</td></tr>`;
+  }
+  h+='</tbody></table>';
+  return h;
 }
 
-$('rTitle').oninput=$('rMem').oninput=()=>{
- if(res)buildReport();
-};
+async function generateReport(){
+  if(!result) return;
+  const pdfOn=$('#fmt-pdf').checked, pngOn=$('#fmt-png').checked, csvOn=$('#fmt-csv').checked;
+  if(!pdfOn && !pngOn && !csvOn){ setStatus('Check at least one report format.','error'); return; }
 
-$('pdf').onclick=()=>{
- buildReport();
- window.print();
-};
+  const title=$('#report-title').value||'Zernike Fit Report';
+  const members=($('#report-members').value||'').split(/\r?\n/).map(s=>s.trim()).filter(s=>s);
+  const meta={title, members, date:todayStr()};
 
-$('csv').onclick=()=>{
- const r=res;
+  setStatus('Writing report...','info');
 
- const s=
-  `"${$('rTitle').value}"\n`+
-  `Date,"${r.date}"\n`+
-  `Source,"${r.src}"\n`+
-  `Term,Description,Fitted (${r.unit}),${r.isLab?'Used':'True'} (${r.unit})\n`+
-  r.c.map((v,i)=>
-   `Z${i},"${NAMES[i]}",${v.toFixed(8)},${r.isLab?r.used[i].toFixed(8):r.truth?r.truth[i].toFixed(8):''}`
-  ).join('\n')+'\n';
+  // Build report HTML (with canvases already rendered)
+  const isLabRes=result.isLab;
+  const unit=result.unit;
+  const statRows = [
+    ['Input', result.stats.PV_input, result.stats.RMS_input],
+    ['Fit', result.stats.PV_fit, result.stats.RMS_fit],
+    ['Residual', result.stats.PV_resid, result.stats.RMS_resid]
+  ];
 
- const a=document.createElement('a');
- const url=URL.createObjectURL(new Blob([s],{type:'text/csv'}));
- a.href=url;
- a.download='wavelab_zernike_fit.csv';
- a.click();
- setTimeout(()=>URL.revokeObjectURL(url),1000);
-};
-
-// ---- Settings save/load ----
-
-$('saveState').onclick=()=>{
- const state={
-  version:2,
-  nterms:+$('nterms').value,
-  simKind,
-  zv:[...zv],
-  zu:[...zu],
-  sv:[...sv],
-  su:[...su],
-  addHigherOrder,
-  fileName,
-  fileData,
-  opmData:lab,
-
-  labSettings:{
-   R:$('lR').value,
-   K:$('lK').value,
-   A8:$('lA8').value,
-   auto:$('lAuto').checked,
-   part:$('lPart').value,
-   bevel:$('lBev').value,
-   mask:$('lMask').value,
-   ptt:$('lPtt').checked,
-   wavelength:$('lWl').value,
-   unit:$('lUnit').value
-  },
-
-  fieldH:$('fieldH').value,
-
-  pupil:{
-   auto:$('pAuto').checked,
-   cx:$('pCx').value,
-   cy:$('pCy').value,
-   radius:$('pRad').value
-  },
-
-  report:{
-   title:$('rTitle').value,
-   members:$('rMem').value
-  }
- };
-
- const blob=new Blob(
-  [JSON.stringify(state,null,2)],
-  {type:'application/json'}
- );
-
- const url=URL.createObjectURL(blob);
- const a=document.createElement('a');
-
- a.href=url;
- a.download='wavelab_settings.json';
- a.click();
-
- setTimeout(()=>URL.revokeObjectURL(url),1000);
-};
-
-$('loadState').onclick=()=>$('stateFile').click();
-
-$('stateFile').onchange=async e=>{
- const f=e.target.files[0];
- if(!f)return;
-
- try{
-  const q=JSON.parse(await f.text());
-
-  if(!q||typeof q!=='object')
-   throw new Error('Invalid settings file.');
-
-  $('nterms').value=[9,16,36].includes(+q.nterms)
-   ?+q.nterms
-   :36;
-
-  fileName=q.fileName||'';
-  fileData=Array.isArray(q.fileData)?q.fileData:null;
-
-  // New settings format stores OPM data separately.
-  lab=q.opmData||null;
-
-  // Backward compatibility with older saved files.
-  if(!lab&&q.lab&&Array.isArray(q.lab.x))
-   lab=q.lab;
-
-  addHigherOrder=!!q.addHigherOrder;
-  simKind=q.simKind==='seidel'?'seidel':'zernike';
-
-  $('simMode').value=simKind;
-  $('fieldRow').hidden=simKind!=='seidel';
-
-  const restoreArray=(target,source,booleanArray=false)=>{
-   if(!Array.isArray(source))return;
-
-   target.fill(booleanArray?false:0);
-
-   for(let i=0;i<Math.min(target.length,source.length);i++){
-    target[i]=booleanArray
-     ?!!source[i]
-     :(Number.isFinite(+source[i])?+source[i]:0);
-   }
-  };
-
-  restoreArray(zv,q.zv);
-  restoreArray(zu,q.zu,true);
-  restoreArray(sv,q.sv);
-  restoreArray(su,q.su,true);
-
-  $('fieldH').value=q.fieldH??0.5;
-
-  const settings=q.labSettings||
-   (q.lab&&!Array.isArray(q.lab.x)?q.lab:{});
-
-  const labIds={
-   R:'lR',
-   K:'lK',
-   A8:'lA8',
-   auto:'lAuto',
-   part:'lPart',
-   bevel:'lBev',
-   mask:'lMask',
-   ptt:'lPtt',
-   wavelength:'lWl',
-   unit:'lUnit'
-  };
-
-  for(const [key,value] of Object.entries(settings)){
-   const id=labIds[key];
-   if(!id)continue;
-
-   const el=$(id);
-
-   if(el.type==='checkbox')el.checked=!!value;
-   else el.value=value;
+  // Render canvases for report
+  function cloneCanvasFor(srcCv){
+    const off=document.createElement('canvas');
+    off.width=srcCv.width; off.height=srcCv.height;
+    off.getContext('2d').drawImage(srcCv,0,0);
+    return off.toDataURL('image/png');
   }
 
-  if(q.pupil){
-   const pupilIds={
-    auto:'pAuto',
-    cx:'pCx',
-    cy:'pCy',
-    radius:'pRad'
-   };
-
-   for(const [key,value] of Object.entries(q.pupil)){
-    const id=pupilIds[key];
-    if(!id)continue;
-
-    const el=$(id);
-
-    if(el.type==='checkbox')el.checked=!!value;
-    else el.value=value;
-   }
+  // Render a fresh set of report-specific canvases (each at fixed size)
+  async function makeReportCanvas(w,h,drawFn){
+    const cv=document.createElement('canvas');
+    cv.width=w; cv.height=h;
+    // override clientWidth/Height via style
+    cv.style.width=w+'px'; cv.style.height=h+'px';
+    // Hack: fitCanvas reads clientWidth; we need to set before draw, but detached → uses parent default.
+    // Simpler: use a fixed canvas size by drawing directly with our own destination
+    drawFn(cv);
+    return cv.toDataURL('image/png');
   }
 
-  if(q.report){
-   $('rTitle').value=q.report.title||'Zernike Fit Report';
-   $('rMem').value=q.report.members||'';
+  // We'll draw report pages using offscreen canvases sized for the page.
+  function drawReportMap(cv, grid, title, clims, yRange){
+    // similar to drawMap2D but with fixed pixel dims
+    const W=cv.width, H=cv.height;
+    const ctx=cv.getContext('2d');
+    ctx.setTransform(1,0,0,1,0,0);
+    ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+    const mL=42,mR=58,mT=22,mB=26;
+    const pw=W-mL-mR, ph=H-mT-mB;
+    const NG=grid.NG;
+    const off=document.createElement('canvas'); off.width=NG; off.height=NG;
+    const octx=off.getContext('2d'); const img=octx.createImageData(NG,NG);
+    const [lo,hi]=clims; const span=hi-lo||1;
+    for(let i=0;i<NG*NG;i++){
+      const v=grid.Wg[i]; const off4=i*4;
+      if(!isFinite(v)){img.data[off4+3]=0;continue;}
+      const [r,g,b]=turboRGB((v-lo)/span);
+      img.data[off4]=r;img.data[off4+1]=g;img.data[off4+2]=b;img.data[off4+3]=255;
+    }
+    octx.putImageData(img,0,0);
+    ctx.imageSmoothingEnabled=false;
+    ctx.save();ctx.translate(mL,mT);ctx.scale(pw/NG,-ph/NG);ctx.translate(0,-NG);
+    ctx.drawImage(off,0,0);
+    ctx.restore();
+    ctx.strokeStyle='#333';ctx.strokeRect(mL,mT,pw,ph);
+    ctx.fillStyle='#111';ctx.font='9px sans-serif';ctx.textAlign='center';
+    ctx.fillText(title, W/2, 14);
+    // colorbar
+    const cbX=mL+pw+6, cbW=12, cbY=mT, cbH=ph;
+    for(let iy=0;iy<cbH;iy++){
+      const t=1-iy/(cbH-1);
+      const [r,g,b]=turboRGB(t);
+      ctx.fillStyle=`rgb(${r},${g},${b})`;
+      ctx.fillRect(cbX,cbY+iy,cbW,1);
+    }
+    ctx.strokeStyle='#333';ctx.strokeRect(cbX,cbY,cbW,cbH);
+    ctx.fillStyle='#111';ctx.font='8px sans-serif';ctx.textAlign='left';
+    for(let i=0;i<=4;i++){
+      const vv=lo+(hi-lo)*i/4;
+      ctx.fillText(vv.toFixed(2), cbX+cbW+2, cbY+cbH-(i/4)*(cbH-1)+3);
+    }
   }
 
-  $('pupilBox').hidden=!fileData||!!lab;
-  $('labBox').hidden=!lab;
+  function drawReportBars(cv, coeffs, nterms, unit, title){
+    // Same style as drawCoeffBars but at fixed size
+    const W=cv.width, H=cv.height;
+    const ctx=cv.getContext('2d');
+    ctx.setTransform(1,0,0,1,0,0);
+    ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+    const mL=48,mR=12,mT=28,mB=38;
+    const pw=W-mL-mR, ph=H-mT-mB;
+    let lo=Infinity,hi=-Infinity;
+    for(let i=0;i<nterms;i++){const v=coeffs[i]; if(v<lo)lo=v; if(v>hi)hi=v;}
+    lo=Math.min(lo,0); hi=Math.max(hi,0);
+    let span=hi-lo; if(span<1e-3){lo=-0.1;hi=0.1;span=0.2;}
+    const yl=[lo-0.08*span, hi+0.18*span];
+    const ypx=v=>mT+(yl[1]-v)/(yl[1]-yl[0])*ph;
+    const bw=pw/nterms;
+    function edgePx(e){return mL+(e+0.5)*bw;}
+    const {edges,names}=GroupEdges(nterms);
+    for(let k=1;k<edges.length-1;k+=2){
+      ctx.fillStyle='#ebedf6';
+      ctx.fillRect(edgePx(edges[k]), mT, edgePx(edges[k+1])-edgePx(edges[k]), ph);
+    }
+    for(let k=1;k<edges.length-1;k++){
+      ctx.strokeStyle='#8c8c99';ctx.lineWidth=1;
+      ctx.beginPath();ctx.moveTo(edgePx(edges[k]),mT);ctx.lineTo(edgePx(edges[k]),mT+ph);ctx.stroke();
+    }
+    // Bars
+    const y0=ypx(0);
+    for(let k=0;k<nterms;k++){
+      const v=coeffs[k];
+      if(!isFinite(v))continue;
+      const yv=ypx(v);
+      ctx.fillStyle='#1c9c66';
+      const x=mT? 0:0;
+      const xx=mT*0||(mL+(k+0.15)*bw);
+      const ww=bw*0.7;
+      if(v>=0) ctx.fillRect(xx,yv,ww,y0-yv);
+      else ctx.fillRect(xx,y0,ww,yv-y0);
+    }
+    // Zero line
+    ctx.strokeStyle='#111';
+    ctx.beginPath();ctx.moveTo(mL,ypx(0));ctx.lineTo(mL+pw,ypx(0));ctx.stroke();
+    // X labels
+    ctx.fillStyle='#111';ctx.font='7px sans-serif';ctx.textAlign='center';
+    for(let k=0;k<nterms;k++) ctx.fillText('Z'+k, mL+(k+0.5)*bw, mT+ph+12);
+    // Y labels
+    ctx.textAlign='right';ctx.font='9px';
+    for(let i=0;i<=4;i++){
+      const v=yl[0]+(yl[1]-yl[0])*i/4;
+      ctx.fillText(v.toFixed(2), mL-4, ypx(v)+3);
+    }
+    // Group names
+    ctx.fillStyle='#40404d';ctx.font='8px sans-serif';ctx.textAlign='center';
+    for(let g=0;g<names.length;g++){
+      const gx=(edgePx(edges[g+1])+edgePx(edges[g+2]))/2;
+      ctx.fillText(names[g], gx, mT+12);
+    }
+    ctx.fillStyle='#111';ctx.font='bold 10px sans-serif';ctx.textAlign='center';
+    ctx.fillText(title,W/2,16);
+    ctx.strokeStyle='#333';ctx.strokeRect(mL,mT,pw,ph);
+  }
 
-  $('fileInfo').textContent=
-   lab
-    ?`Restored OPM dataset: ${lab.x.length} points.`
-    :fileData
-     ?`Restored ${fileData.length} data points from saved state.`
-     :'';
+  // Build data URLs for images
+  const cvW=560, cvH=260;
+  const totalPV=colorLimits(Array.from(result.maps.in.Wg).filter(isFinite).concat(result.maps.fit?Array.from(result.maps.fit.Wg).filter(isFinite):[]));
+  const residPV=result.maps.residStats||[0,0];
+  const residLim=[-Math.max(Math.abs(residPV[0]),Math.abs(residPV[1]),1e-3), Math.max(Math.abs(residPV[0]),Math.abs(residPV[1]),1e-3)];
 
-  buildZT();
+  const imgInput=await makeReportCanvas(cvW,cvH,cv=>drawReportMap(cv,result.maps.in,`Input (${unit})`,totalPV));
+  const imgFit  =await makeReportCanvas(cvW,cvH,cv=>drawReportMap(cv,result.maps.fit,`Zernike Fit (${unit})`,totalPV));
+  const imgRes  =await makeReportCanvas(cvW,cvH,cv=>drawReportMap(cv,result.maps.resid,`Residual (${unit})`,residLim));
+  const imgBars =await makeReportCanvas(1000,300,cv=>drawReportBars(cv,result.used,result.nterms,result.unit,'Zernike coefficients'));
 
-  if(lab)labUpdate();
+  let imgLabSag='',imgLabNom='',imgLabErr='',imgLabMask='',imgLabRadius='',imgLabCoef='';
+  if(isLabRes){
+    const lab=result.lab;
+    // Sag & form error via drawScatterMap on temp canvases
+    async function snap(fn,cw,ch){
+      const c=document.createElement('canvas');c.width=cw;c.height=ch;
+      c.style.width=cw+'px';c.style.height=ch+'px';
+      // Use a real detached div to size correctly
+      const wrap=document.createElement('div');wrap.style.position='fixed';wrap.style.left='-9999px';
+      wrap.appendChild(c);document.body.appendChild(wrap);
+      fn(c);
+      const u=c.toDataURL('image/png');
+      document.body.removeChild(wrap);
+      return u;
+    }
+    imgLabSag=await snap(cv=>drawScatterMap(cv,lab.x,lab.y,lab.z,'Measured sag (mm)'), 400,300);
+    imgLabNom=await snap(cv=>drawScatterMap(cv,lab.x,lab.y,lab.znom,'Nominal sag (mm)'), 400,300);
+    imgLabErr=await snap(cv=>drawScatterMap(cv,lab.x,lab.y,lab.err,'Form error, no mask (µm)'), 400,300);
+    imgLabMask=await snap(cv=>drawMaskedErrorMap(cv,lab.x,lab.y,lab.err,lab.mask), 400,300);
+    imgLabRadius=await snap(cv=>drawErrorVsRadius(cv,hypotAll(lab.x,lab.y),lab.err,lab.mask,lab.det,'Form error vs. radius'), 900,240);
+    imgLabCoef=await snap(cv=>drawCoeffBars(cv,result.coeffs,result.nterms,result.unit,'Raw Zernike coefficients'), 900,300);
+  }
 
-  setStatus(
-   'Settings and saved data loaded. Press Fit Zernikes to recalculate.',
-   'ok'
-  );
+  // Assemble full report HTML
+  const keyRows=[];
+  for(let k=0;k<result.nterms;k++) keyRows.push(`<tr><td>Z${k}</td><td>${ZERNIKE_NAMES[k]}</td></tr>`);
+  const infoRows=summaryLines(result).map(([k,v])=>`<tr><th>${k}</th><td>${v}</td></tr>`).join('');
+  const statHTML=`
+  <table class="st"><thead><tr><th></th><th>P-V (${unit})</th><th>RMS (${unit})</th></tr></thead><tbody>
+  ${statRows.map(([n,pv,rms],i)=>`<tr><th>${n}</th><td>${pv.toFixed(4)}</td><td>${rms.toFixed(4)}</td></tr>`).join('')}
+  </tbody></table>`;
 
- }catch(err){
-  setStatus('Could not load settings: '+err.message,'err');
- }finally{
-  $('stateFile').value='';
- }
-};
+  let labAnswersHTML='';
+  if(isLabRes && result.labAnswers && result.labAnswers.length){
+    labAnswersHTML='<ul>'+result.labAnswers.map(a=>'<li>'+a+'</li>').join('')+'</ul>';
+  }
 
-// ---- PNG export ----
+  let simHTML='';
+  if(result.simInfo && result.simInfo.length){
+    simHTML='<h3>'+(isLabRes?'Lab data settings':'Simulator inputs')+'</h3><pre>'+result.simInfo.join('\n')+'</pre>';
+  }
 
-$('png').onclick=()=>{
- if(!res)return;
+  const reportHTML=`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${title}</title>
+<style>
+  body{font-family:Georgia,serif;max-width:8.5in;margin:20px auto;padding:20px;color:#111;}
+  h1{border-bottom:3px solid #17295c;padding-bottom:6px;color:#17295c;}
+  h2{color:#17295c;border-bottom:1px solid #ccd;padding-bottom:4px;margin-top:24px;}
+  h3{color:#17295c;margin-top:16px;}
+  table{border-collapse:collapse;width:100%;margin:8px 0;font-size:11px;}
+  th,td{border:1px solid #ccc;padding:4px 6px;text-align:left;}
+  th{background:#eef1f8;}
+  table.st td,table.st th{text-align:right;}
+  table.st th:first-child{text-align:left;}
+  table.ct{font-size:10px;} table.ct td{text-align:left;}
+  table.ct td:nth-child(3),table.ct td:nth-child(4){text-align:right;}
+  img{max-width:100%;border:1px solid #ccc;margin:6px 0;}
+  .meta{color:#555;font-size:11px;margin-bottom:12px;}
+  pre{background:#f4f6fa;padding:8px;font-size:11px;border-radius:4px;border:1px solid #ccd;overflow-x:auto;}
+  @media print{ body{margin:0;} h1,h2{page-break-after:avoid;} img{page-break-inside:avoid;} }
+</style></head><body>
+<h1>${title}</h1>
+<div class="meta"><b>Date:</b> ${meta.date} &nbsp; | &nbsp; <b>Group members:</b> ${meta.members.join(', ')||'(none)'}</div>
+<h2>Summary</h2>
+<table><tbody>${infoRows}</tbody></table>
+<h2>Results</h2>
+${statHTML}
+${result.dominant ? `<p><b>Dominant term(s):</b> ${result.dominant}</p>`:''}
+${simHTML}
+${isLabRes && labAnswersHTML ? `<h2>Lab answers</h2>${labAnswersHTML}` : ''}
+<h2>Wavefront maps</h2>
+<img src="${imgInput}" alt="Input"><br>
+<img src="${imgFit}" alt="Fit"><br>
+<img src="${imgRes}" alt="Residual">
+<h2>Zernike coefficient chart</h2>
+<img src="${imgBars}" alt="Coefficients">
+<h2>Zernike coefficients (${unit})</h2>
+${coeffTableHTML(result)}
+<h2>Term key</h2>
+<table class="ct"><thead><tr><th>Term</th><th>Name</th></tr></thead><tbody>${keyRows.join('')}</tbody></table>
+${isLabRes ? `<h2>Lab data: sag and form error</h2>
+<img src="${imgLabSag}" alt="Measured sag">
+<img src="${imgLabNom}" alt="Nominal sag">
+<img src="${imgLabErr}" alt="Form error no mask">
+<img src="${imgLabMask}" alt="Masked form error">
+<h2>Lab data: error vs. radius</h2>
+<img src="${imgLabRadius}" alt="Error vs radius">
+<img src="${imgLabCoef}" alt="Raw coefficients">
+` : ''}
+<p style="color:#888;font-size:10px;margin-top:24px;">Generated by Zernike Fitter v11.</p>
+</body></html>`;
 
- const canvases=[$('m0'),$('m1'),$('m2')];
+  // Handle formats
+  if(csvOn){
+    const q=s=>'"'+s.replace(/"/g,'""')+'"';
+    const plain=s=>s.replace(/µm/g,'u');
+    let csv='';
+    csv+=q(title)+'\n';
+    csv+='Date,'+q(meta.date)+'\n';
+    csv+='Group members,'+q(meta.members.join('; '))+'\n';
+    const info=summaryLines(result);
+    for(const [k,v] of info) csv+=q(plain(k))+','+q(v)+'\n';
+    if(result.simInfo && result.simInfo.length){
+      csv+='\n'+(isLabRes?'Lab data settings':'Simulator inputs')+'\n';
+      for(const s of result.simInfo) csv+=q(s)+'\n';
+    }
+    const last = isLabRes? 'Used':'True';
+    csv+=`\nTerm,Description,Fitted (${plain(unit)}),${last} (${plain(unit)})\n`;
+    for(let k=0;k<result.nterms;k++){
+      let tru='';
+      if(isLabRes) tru=result.used[k].toFixed(8);
+      else if(result.coeffs_true) tru=result.coeffs_true[k].toFixed(8);
+      csv+=`Z${k},${q(ZERNIKE_NAMES[k])},${result.coeffs[k].toFixed(8)},${tru}\n`;
+    }
+    downloadText(csv, 'Zernike_report.csv', 'text/csv');
+  }
 
- canvases.forEach((cv,i)=>{
-  const a=document.createElement('a');
-  a.href=cv.toDataURL('image/png');
-  a.download=[
-   'wavelab_input_map.png',
-   'wavelab_fit_map.png',
-   'wavelab_residual_map.png'
-  ][i];
-  a.click();
- });
-};
+  if(pngOn){
+    function downloadDataURL(dataUrl, filename){
+      const a=document.createElement('a');
+      a.href=dataUrl; a.download=filename;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    }
+    downloadDataURL(imgInput, 'Zernike_report_maps_input.png');
+    downloadDataURL(imgFit, 'Zernike_report_maps_fit.png');
+    downloadDataURL(imgRes, 'Zernike_report_maps_residual.png');
+    downloadDataURL(imgBars, 'Zernike_report_coefficients.png');
+    if(isLabRes){
+      downloadDataURL(imgLabSag, 'Zernike_report_lab_measured_sag.png');
+      downloadDataURL(imgLabNom, 'Zernike_report_lab_nominal_sag.png');
+      downloadDataURL(imgLabErr, 'Zernike_report_lab_form_error.png');
+      downloadDataURL(imgLabMask, 'Zernike_report_lab_masked_map.png');
+      downloadDataURL(imgLabRadius, 'Zernike_report_lab_radius.png');
+      downloadDataURL(imgLabCoef, 'Zernike_report_lab_raw_coeffs.png');
+    }
+  }
 
-// ---- Help ----
+  if(pdfOn){
+    const w=window.open('','_blank');
+    if(!w){ setStatus('Popup blocked. Allow popups to export PDF.','error'); return; }
+    w.document.open();
+    w.document.write(reportHTML);
+    w.document.close();
+    setTimeout(()=>{ w.focus(); w.print(); }, 400);
+  }
 
-$('help').onclick=()=>alert(
-`WaveLab browser guide
+  setStatus('Report generated.','ok');
+}
 
-1. Load a CSV/TXT with X, Y, W columns, or an OPM point-cloud file.
-2. Choose 9, 16, or 36 fit terms.
-3. For ordinary data, automatic pupil uses the bounding-box center and convex-hull fill test. Uncheck it to enter center/radius manually.
-4. For OPM, set nominal R, K and A8, mask, wavelength and PTT options.
-5. In Simulator, choose Zernike or Seidel, edit enabled coefficients, then Fit Zernikes.
-6. Drag the 3D maps to rotate the view. Double-click to reset.
-7. Export the portrait US Letter report as PDF using the browser print dialog.
-8. Settings can be saved to and restored from JSON.
+$('#generate-report-btn').addEventListener('click',generateReport);
 
-MAT-file import supports numeric X, Y, W and 201x201 Wm in Level-5/-v7 files. MATLAB v7.3/HDF5 is not supported.
+/* ==========================================================================
+   17. INIT
+   ========================================================================== */
+function init(){
+  updateUnits();
+  fillSimTable();
+  setPupilEnable();
+  resetOutputs();
+  setStatus('No wavefront loaded.','idle');
+  // Draw empty coefficient chart
+  drawCoeffBars($('#bar-chart'), null, 36, 'waves', 'Zernike coefficients');
+  // Save/load formats state
+  updateformatsRowState();
+}
+function updateformatsRowState(){}
 
-The least-squares calculation uses re-orthogonalized modified Gram-Schmidt QR rather than normal equations.
-`
-);
+// Simple redraw helper on window resize
+let resizeTimer=null;
+window.addEventListener('resize',()=>{
+  clearTimeout(resizeTimer);
+  resizeTimer=setTimeout(()=>{
+    if(maps.in) drawMaps();
+    if(result && isLab) drawLabFit();
+    drawCoeffBars($('#bar-chart'), result?result.used:null, NTERMS, UnitName(), 'Zernike coefficients');
+  },150);
+});
 
-// ---- Reset ----
-
-$('reset').onclick=()=>{
- if(!confirm('Reset WaveLab inputs and settings?'))return;
-
- fileData=null;
- lab=null;
- res=null;
- fileName='';
- addHigherOrder=false;
-
- zv.fill(0);
- zu.fill(false);
- sv.fill(0);
- su.fill(false);
-
- simKind='zernike';
- mode='up';
-
- $('simMode').value='zernike';
- $('fieldRow').hidden=true;
-
- $('file').value='';
- $('stateFile').value='';
- $('fileInfo').textContent='';
-
- $('labBox').hidden=true;
- $('pupilBox').hidden=true;
-
- $('cards').innerHTML='';
- $('tbl').innerHTML='';
- $('report').innerHTML='';
-
- $('pdf').disabled=true;
- $('csv').disabled=true;
- $('png').disabled=true;
-
- VIEW.th=Math.PI/4;
- VIEW.el=35.264*Math.PI/180;
-
- buildZT();
- setStatus('Reset complete. Load a file or configure the simulator.','');
-};
-
-// ---- Initialize ----
-
-preset(MIX);
-$('view').dispatchEvent(new Event('change'));
-$('rotHint').hidden=false;
-
+init();
 </script>
 </body>
 </html>
